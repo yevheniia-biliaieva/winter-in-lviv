@@ -107,14 +107,22 @@ footer{color:#f8e5d4}
  #stage-shell{display:grid;place-items:center;container-type:size;min-width:0;min-height:0}
  #stage{width:min(100cqw,177.7778cqh);height:min(100cqh,56.25cqw);aspect-ratio:16/9;border-radius:9px;outline-offset:-1px}
  #stage[data-pan]{width:100%;height:100%;aspect-ratio:auto}
- main.map-view{position:relative;grid-template-rows:minmax(0,1fr);gap:0;width:100%;padding:0;border:0;border-radius:0;box-shadow:none;background:none!important}
- .map-view #stage{border-radius:0;outline:none;box-shadow:none}
- .map-view header{position:absolute;z-index:4;top:7px;left:7px;right:7px;padding:0;gap:6px;pointer-events:none}
- .map-view #title,.map-view .header-controls{background:#2422339c;border:1px solid #fff3dd72;box-shadow:0 2px 14px #1a152f4d;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
- .map-view #title{padding:6px 10px;border-radius:11px;font-size:clamp(15px,4.6dvh,23px)}
- .map-view .header-controls{gap:3px;border-radius:11px;padding:2px 7px 2px 2px}
- .map-view #music-toggle{pointer-events:auto;width:38px;min-height:33px;background:#fff0d51a;border-color:transparent;color:#fff2dd}
- .map-view #score{background:transparent;border:0;padding:2px 0}
+ main:is(.map-view,.venue-view){position:relative;grid-template-rows:minmax(0,1fr);gap:0;width:100%;padding:0;border:0;border-radius:0;box-shadow:none;background:none!important}
+ :is(.map-view,.venue-view) #stage{border-radius:0;outline:none;box-shadow:none}
+ :is(.map-view,.venue-view) header{position:absolute;z-index:4;top:7px;left:7px;right:7px;padding:0;gap:6px;pointer-events:none}
+ :is(.map-view,.venue-view) #title,:is(.map-view,.venue-view) .header-controls,.venue-view :is(#list,#back,#hint:not(:empty)){background:#2422339c;border:1px solid #fff3dd72;box-shadow:0 2px 14px #1a152f4d;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+ :is(.map-view,.venue-view) #title{padding:6px 10px;border-radius:11px;font-size:clamp(15px,4.6dvh,23px)}
+ :is(.map-view,.venue-view) .header-controls{gap:3px;border-radius:11px;padding:2px 7px 2px 2px}
+ :is(.map-view,.venue-view) #music-toggle{pointer-events:auto;width:38px;min-height:33px;background:#fff0d51a;border-color:transparent;color:#fff2dd}
+ :is(.map-view,.venue-view) #score{background:transparent;border:0;padding:2px 0}
+
+ .venue-view #stage{width:100%;height:100%;aspect-ratio:auto}
+ .venue-view #portrait{top:50px}
+ .venue-view footer{position:absolute;z-index:4;inset:auto 7px 3px;display:flex;justify-content:center;pointer-events:none}
+ .venue-view #list{gap:4px;padding:2px;border-radius:9px;pointer-events:auto}
+ .venue-view #list li{width:clamp(30px,11dvh,53px);height:clamp(23px,10dvh,46px);border-radius:6px;background:#fff0d51a}
+ .venue-view #back{position:absolute;right:0;bottom:0;min-height:32px;border-radius:9px;color:#fff2dd;pointer-events:auto}
+ .venue-view #hint:not(:empty){padding:5px 9px;border-radius:9px}
  .map-view footer{display:none}
  header{padding:0 2px 2px}
  h1{font-size:clamp(16px,5dvh,26px)}
@@ -757,7 +765,7 @@ function beginSearch(){
  for(const item of active.items)item.button.hidden=item.found;
 }
 async function openCafe(){
- inside=true;stage.removeAttribute('data-pan');main.classList.remove('map-view');portrait.hidden=false;
+ inside=true;stage.removeAttribute('data-pan');main.classList.replace('map-view','venue-view');portrait.hidden=false;
  for(const location of locations){location.marker.hidden=true;location.marker.disabled=false;}
  title.textContent=active.name;hint.textContent='';
  if(active===marimo){
@@ -786,6 +794,7 @@ function showMap(){
  resetSearchView();
  onTerrace=false;inside=false;portrait.hidden=true;title.textContent='Winter in Lviv';back.hidden=true;list.hidden=true;hint.hidden=false;
  main.classList.remove('searching');
+ main.classList.remove('venue-view');
  main.classList.add('map-view');
  stage.dataset.pan='';
  focusCamera(standingPoint());
