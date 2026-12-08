@@ -31,9 +31,10 @@ h1{letter-spacing:-.025em;text-shadow:0 2px 8px #10091480}
 .marker[data-complete] i{border-color:#285f3d}
 .marker[data-complete] i::after{background:#285f3d}
 .map-dog{position:absolute;transform:translate(-50%,-100%);min-width:44px;min-height:44px;display:grid;place-items:end center;padding:0;background:none}
-.map-dog img{height:clamp(27px,12dvh,67px);width:auto;pointer-events:none;filter:drop-shadow(0 2px 2px #271b2373)}
-.map-dog.small img{height:clamp(21px,8.5dvh,47px)}
-#dog-speech{position:absolute;z-index:3;transform:translate(-50%,-100%);margin:0;width:max-content;max-width:min(210px,65%);padding:7px 10px;border-radius:11px;background:#fff1d9;color:#39293a;box-shadow:0 3px 8px #23172354;font-size:clamp(11px,3.5dvh,15px);pointer-events:none}
+.map-dog img{height:clamp(18px,8.2dvh,45px);width:auto;pointer-events:none;filter:drop-shadow(0 2px 2px #271b2373)}
+.map-dog.small img{height:clamp(14px,5.8dvh,32px)}
+main:not(.map-view) :is(.map-dog,.dog-speech){display:none}
+.dog-speech{position:absolute;z-index:3;transform:translate(-50%,-100%);margin:0;width:max-content;max-width:min(210px,65%);padding:7px 10px;border-radius:11px;background:#fff1d9;color:#39293a;box-shadow:0 3px 8px #23172354;font-size:clamp(11px,3.5dvh,15px);pointer-events:none}
 .marker:disabled span{visibility:hidden}
 .marker span{width:30px;height:30px;border-radius:50%;background:#fff0d7;border:1px solid #e6be91;box-shadow:0 2px 8px #30212e80;display:grid;place-items:center}
 .marker i{width:11px;height:11px;border:2px solid #6b4251;border-radius:50%;position:relative;transform:translate(-1px,-1px)}
@@ -152,7 +153,7 @@ footer{color:#f8e5d4}
  <div id="splash-actions"><h1>Winter in Lviv</h1><button id="play" type="button">Play</button></div>
 </section>
 <main hidden><header><h1 id="title">Winter in Lviv</h1><div class="header-controls"><button id="music-toggle" type="button" aria-label="Background music" aria-pressed="false"><span aria-hidden="true">♫</span></button><strong id="score" role="status"><span class="score-hearts" aria-hidden="true">♡♡♡♡♡</span><span id="heart-count" aria-label="0 of 5 hearts">0/5</span></strong></div></header>
-<div id="stage-shell"><div id="stage" tabindex="-1" aria-label="Game scene"><div id="scene-art"><canvas width="800" height="980" aria-hidden="true"></canvas></div><canvas id="portrait" width="160" height="160" aria-hidden="true" hidden></canvas><p id="dog-speech" role="status" hidden></p><button id="enter" class="marker" type="button" aria-label="Explore Spektr"><span aria-hidden="true"><i></i></span></button><button id="enter-bakery" class="marker" type="button" aria-label="Explore Cheese Bakery 2.0"><span aria-hidden="true"><i></i></span></button><button id="enter-courtyard" class="marker" type="button" aria-label="Explore the Armenian Courtyard"><span aria-hidden="true"><i></i></span></button><button id="enter-marimo" class="marker" type="button" aria-label="Explore Marimo"><span aria-hidden="true"><i></i></span></button><button id="enter-mad" class="marker" type="button" aria-label="Explore MAD BARs HOUSE"><span aria-hidden="true"><i></i></span></button><button id="tree-marker" class="marker" type="button" aria-label="Decorate the Christmas tree" hidden><span aria-hidden="true"><i>🎄</i></span></button><div id="tree-scene" aria-label="Christmas tree" hidden><img id="tree-art" src="christmas-tree.webp" alt="" fetchpriority="low" decoding="async"></div><div id="gift" aria-hidden="true" hidden><span class="gift-box"></span><span class="gift-lid"></span></div><p id="final-message" tabindex="-1" hidden><img src="final-lettering.webp" alt="I miss you too."></p></div></div>
+<div id="stage-shell"><div id="stage" tabindex="-1" aria-label="Game scene"><div id="scene-art"><canvas width="800" height="980" aria-hidden="true"></canvas></div><canvas id="portrait" width="160" height="160" aria-hidden="true" hidden></canvas><button id="enter" class="marker" type="button" aria-label="Explore Spektr"><span aria-hidden="true"><i></i></span></button><button id="enter-bakery" class="marker" type="button" aria-label="Explore Cheese Bakery 2.0"><span aria-hidden="true"><i></i></span></button><button id="enter-courtyard" class="marker" type="button" aria-label="Explore the Armenian Courtyard"><span aria-hidden="true"><i></i></span></button><button id="enter-marimo" class="marker" type="button" aria-label="Explore Marimo"><span aria-hidden="true"><i></i></span></button><button id="enter-mad" class="marker" type="button" aria-label="Explore MAD BARs HOUSE"><span aria-hidden="true"><i></i></span></button><button id="tree-marker" class="marker" type="button" aria-label="Decorate the Christmas tree" hidden><span aria-hidden="true"><i>🎄</i></span></button><div id="tree-scene" aria-label="Christmas tree" hidden><img id="tree-art" src="christmas-tree.webp" alt="" fetchpriority="low" decoding="async"></div><div id="gift" aria-hidden="true" hidden><span class="gift-box"></span><span class="gift-lid"></span></div><p id="final-message" tabindex="-1" hidden><img src="final-lettering.webp" alt="I miss you too."></p></div></div>
 <footer><p id="hint" aria-live="polite">Tap the magnifying glass to visit Spektr.</p><ul id="list" aria-label="Items to find" hidden></ul><div id="tree-tray" role="group" aria-label="Hearts to hang" hidden></div><button id="back" hidden>Back to the square</button><span id="feedback" role="status"></span></footer></main>
 <dialog id="guide" aria-label="Dialogue" aria-describedby="guide-copy">
  <img id="guide-face" src="zhenya-talking.webp" alt="">
@@ -364,22 +365,23 @@ function routeBetween(from,to){
  return [...inbound.slice(1).reverse(),...outbound];
 }
 const camera={x:0,y:0,ready:false};
-const mapScaleX=1.12;
+let mapZoom=1;
+const mapScaleX=()=>1.12*mapZoom;
 let mapAspect=16/9;
-function mapScaleY(){return Math.max(1,mapScaleX*(cityMap.naturalHeight/cityMap.naturalWidth)*mapAspect);}
+function mapScaleY(){return Math.max(1,mapScaleX()*(cityMap.naturalHeight/cityMap.naturalWidth)*mapAspect);}
 function moveCamera(x,y){
- camera.x=Math.max(0,Math.min(400*mapScaleX-400,x));
+ camera.x=Math.max(0,Math.min(400*mapScaleX()-400,x));
  camera.y=Math.max(0,Math.min(490*mapScaleY()-490,y));
  camera.ready=true;
 }
 function focusCamera([x,y],follow=false){
  if(!cityMap.naturalWidth)return;
- const aimX=x*mapScaleX-200, aimY=y*mapScaleY()-264;
+ const aimX=x*mapScaleX()-200, aimY=y*mapScaleY()-264;
  const blend=follow&&camera.ready&&!calm?.19:1;
  moveCamera(camera.x+(aimX-camera.x)*blend,camera.y+(aimY-camera.y)*blend);
 }
 function standingPoint(){return previousLocation?routeTo(previousLocation).at(-1):routeTo(spektr)[0];}
-function projectMap(x,y){return cityMap.naturalWidth?[x*mapScaleX-camera.x,y*mapScaleY()-camera.y]:[x,y];}
+function projectMap(x,y){return cityMap.naturalWidth?[x*mapScaleX()-camera.x,y*mapScaleY()-camera.y]:[x,y];}
 function routeTo(location){
  if(location===treeDestination)return cityMap.naturalWidth?cityTreeRoute:[wideRoute[0],[246,355],[261,322]];
  if(cityMap.naturalWidth)return cityStops.get(location).route;
@@ -471,7 +473,7 @@ function map(t){
  }
  if(cityMap.naturalWidth){
   if(!camera.ready)focusCamera([x,y]);
-  c.drawImage(cityMap,-camera.x,-camera.y,400*mapScaleX,490*mapScaleY());
+  c.drawImage(cityMap,-camera.x,-camera.y,400*mapScaleX(),490*mapScaleY());
  }else if(isWideMap())c.drawImage(wideMap,0,0,400,490);
  else if(mapArt.naturalWidth)c.drawImage(mapArt,0,0,400,490);
  else{
@@ -778,7 +780,7 @@ stage.addEventListener('touchend',event=>{
 stage.addEventListener('touchcancel',()=>{searchGesture=null;});
 for(const type of ['gesturestart','gesturechange']){
  stage.addEventListener(type,event=>{
-  if(stage.hasAttribute('data-search-zoom'))event.preventDefault();
+  if(stage.hasAttribute('data-search-zoom')||canPan())event.preventDefault();
  },{passive:false});
 }
 new ResizeObserver(()=>{
@@ -896,44 +898,47 @@ function panBy(x,y){
  moveCamera(camera.x+x,camera.y+y);
  updateMarker();
 }
-const dogSpeech=document.querySelector('#dog-speech');
 const dogs=[
- {name:'Augustyn',start:cityPoint(330,526),stand:'augustyn.webp',sit:'augustyn-sitting.webp',speed:.035},
- {name:'Little dog',start:cityPoint(400,525),stand:'little-dog.webp',speed:.046}
+ {name:'Augustyn',start:cityPoint(330,526),stand:'augustyn.webp',sit:'augustyn-sitting.webp',speed:.035,line:'So, when are we going home?'},
+ {name:'Little dog',start:cityPoint(400,525),stand:'little-dog.webp',speed:.046,line:'Think you caught me? Nooope! Try again!'}
 ].map(dog=>{
  const button=document.createElement('button');
  button.type='button';button.className=dog.sit?'map-dog':'map-dog small';
  button.setAttribute('aria-label',dog.name);button.hidden=true;
  const image=new Image();
  image.alt='';image.src=dog.stand;
- button.append(image);stage.insertBefore(button,dogSpeech);
+ const speech=document.createElement('p');
+ speech.className='dog-speech';speech.setAttribute('role','status');speech.hidden=true;
+ button.append(image);
+ stage.insertBefore(button,treeMarker);
+ stage.insertBefore(speech,treeMarker);
  if(dog.sit){
   dog.seated=new Image();
   dog.seated.src=dog.sit;
  }
  bindMapMarker(button,()=>{
   if(button.hidden||dog.until>performance.now())return;
-  dog.until=performance.now()+(dog.sit?4300:870);
-  if(dog.sit){
-   dogSpeech.textContent='I’m going to pee all over this place. This is my city centre. I’m the mayor here!';
-  }
+  dog.reactionAt=performance.now();
+  dog.until=dog.reactionAt+(dog.sit?3200:2800);
+  speech.textContent=dog.line;
  });
- return Object.assign(dog,{button,image,node:dog.start.join(','),point:dog.start,
+ return Object.assign(dog,{button,image,speech,reactionAt:0,node:dog.start.join(','),point:dog.start,
   progress:0,facing:1,lastTime:0,until:0});
 });
 function updateDogs(time){
  const onMap=cityMap.naturalWidth&&stage.hasAttribute('data-pan')&&!inside;
- let speaking=false;
  for(const dog of dogs){
   const elapsed=Math.min(40,time-dog.lastTime);
   dog.lastTime=time;
   if(!onMap){
-   dog.button.hidden=true;
+   dog.button.hidden=true;dog.speech.hidden=true;
    dog.until=0;
    continue;
   }
   const reacting=time<dog.until;
-  if(!reacting&&!calm){
+  const sitting=reacting&&Boolean(dog.sit);
+  const jumping=reacting&&!dog.sit&&time-dog.reactionAt<640;
+  if(!sitting&&!jumping&&!calm){
    if(!dog.next){
     const neighbors=[...cityGraph.get(dog.node).keys()];
     const choices=neighbors.length>1?neighbors.filter(node=>node!==dog.previous):neighbors;
@@ -943,7 +948,7 @@ function updateDogs(time){
     dog.facing=dog.to[0]<dog.from[0]?1:-1;
     dog.length=cityGraph.get(dog.node).get(dog.next);
    }
-   dog.progress=Math.min(1,dog.progress+elapsed*dog.speed/dog.length);
+   dog.progress=Math.min(1,dog.progress+elapsed*dog.speed*(reacting?2:1)/dog.length);
    dog.point=dog.from.map((value,index)=>value+(dog.to[index]-value)*dog.progress);
    if(dog.progress===1){
     dog.previous=dog.node;dog.node=dog.next;dog.next=null;dog.progress=0;
@@ -952,25 +957,56 @@ function updateDogs(time){
   const [x,y]=projectMap(...dog.point);
   const visible=x>8&&x<392&&y>50&&y<490&&dog.image.naturalWidth;
   dog.button.hidden=!visible;
+  dog.speech.hidden=!visible||!reacting;
   if(!visible)continue;
-  const sitting=reacting&&dog.sit;
   const source=sitting&&dog.seated.naturalWidth?dog.sit:dog.stand;
   if(dog.image.getAttribute('src')!==source)dog.image.src=source;
-  const hop=calm?0:reacting?(sitting?0:Math.abs(Math.sin((870+time-dog.until)*Math.PI/290))*13):Math.abs(Math.sin(time/75))*3;
+  const hop=calm||sitting?0:jumping?Math.abs(Math.sin((time-dog.reactionAt)*Math.PI/320))*12:Math.abs(Math.sin(time/75))*3;
   dog.button.style.left=x/4+'%';
   dog.button.style.top=y/4.9+'%';
   dog.image.style.transform='translateY('+(-hop)+'px) scaleX('+(sitting?1:dog.facing)+')';
-  if(sitting){
-   speaking=true;dogSpeech.hidden=false;
+  if(reacting){
+   const dogSpeech=dog.speech;
    const halfWidth=dogSpeech.offsetWidth/2+7;
    dogSpeech.style.left=Math.max(halfWidth,Math.min(stage.clientWidth-halfWidth,dog.button.offsetLeft))+'px';
-   dogSpeech.style.top=Math.max(dogSpeech.offsetHeight+6,dog.button.offsetTop-dog.image.offsetHeight-5)+'px';
+   dogSpeech.style.top=Math.max(dogSpeech.offsetHeight+6,dog.button.offsetTop-dog.image.offsetHeight-hop-5)+'px';
   }
  }
- dogSpeech.hidden=!speaking;
+}
+let mapPinch=null;
+function mapTouchFrame(touches){
+ const frame=touchFrame(touches);
+ return {...frame,x:frame.x*400/stage.clientWidth,y:frame.y*490/stage.clientHeight};
+}
+stage.addEventListener('touchstart',event=>{
+ if(event.touches.length<2||!canPan())return;
+ mapDrag=null;
+ stage.removeAttribute('data-dragging');
+ ignoreMapClickUntil=performance.now()+220;
+ const frame=mapTouchFrame(event.touches);
+ mapPinch={zoom:mapZoom,distance:frame.distance,
+  worldX:(camera.x+frame.x)/mapScaleX(),worldY:(camera.y+frame.y)/mapScaleY()};
+ event.preventDefault();
+},{passive:false});
+stage.addEventListener('touchmove',event=>{
+ if(!mapPinch||event.touches.length<2||!canPan())return;
+ event.preventDefault();
+ const frame=mapTouchFrame(event.touches);
+ mapZoom=Math.max(1,Math.min(3,mapPinch.zoom*frame.distance/mapPinch.distance));
+ moveCamera(mapPinch.worldX*mapScaleX()-frame.x,mapPinch.worldY*mapScaleY()-frame.y);
+ updateMarker();
+},{passive:false});
+for(const type of ['touchend','touchcancel']){
+ stage.addEventListener(type,event=>{
+  if(!mapPinch)return;
+  if(event.cancelable)event.preventDefault();
+  event.stopPropagation();
+  ignoreMapClickUntil=performance.now()+220;
+  if(!event.touches.length)mapPinch=null;
+ },{capture:true,passive:false});
 }
 stage.addEventListener('pointerdown',event=>{
- if(!canPan()||mapDrag||event.button!==0)return;
+ if(!canPan()||mapPinch||mapDrag||event.button!==0)return;
  ignoreMapClickUntil=0;
  mapDrag={id:event.pointerId,x:event.clientX,y:event.clientY,cameraX:camera.x,cameraY:camera.y,moved:false};
 });
@@ -1027,6 +1063,7 @@ function hangHeart(ornament,branch){
    treeScene.hidden=true;treeTray.hidden=true;
    main.classList.remove('searching');
    title.textContent='Winter in Lviv';
+   mapZoom=1;
    mapAspect=stage.clientWidth/stage.clientHeight;
    focusCamera(routeTo(treeDestination).at(-1));
    endingAt=performance.now();
