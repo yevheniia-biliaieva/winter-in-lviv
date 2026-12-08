@@ -23,6 +23,8 @@ h1{letter-spacing:-.025em;text-shadow:0 2px 8px #10091480}
 .score-hearts{display:inline-flex;gap:2px;line-height:1}.score-hearts .empty{color:#ecd2da}
 #stage[data-pan]{touch-action:none;cursor:grab}
 #stage[data-dragging]{cursor:grabbing}
+#stage[data-search-zoom]{touch-action:none;overflow:clip}
+#scene-art{position:absolute;inset:0;transform-origin:0 0}
 #stage{outline:1px solid #e8c8aa5c;box-shadow:0 4px 20px #130c1888}
 .marker{position:absolute;left:77%;top:58%;transform:translate(-50%,-50%);width:44px;height:44px;padding:0;display:grid;place-items:center;background:transparent}
 .marker:disabled span{visibility:hidden}
@@ -134,7 +136,7 @@ footer{color:#f8e5d4}
  <div id="splash-actions"><h1>Winter in Lviv</h1><button id="play" type="button">Play</button></div>
 </section>
 <main hidden><header><h1 id="title">Winter in Lviv</h1><div class="header-controls"><button id="music-toggle" type="button" aria-label="Background music" aria-pressed="false"><span aria-hidden="true">♫</span></button><strong id="score" role="status"><span class="score-hearts" aria-hidden="true">♡♡♡♡♡</span><span id="heart-count" aria-label="0 of 5 hearts">0/5</span></strong></div></header>
-<div id="stage-shell"><div id="stage" tabindex="-1" aria-label="Game scene"><canvas width="800" height="980" aria-hidden="true"></canvas><canvas id="portrait" width="160" height="160" aria-hidden="true" hidden></canvas><button id="enter" class="marker" type="button" aria-label="Explore Spektr"><span aria-hidden="true"><i></i></span></button><button id="enter-bakery" class="marker" type="button" aria-label="Explore Cheese Bakery 2.0"><span aria-hidden="true"><i></i></span></button><button id="enter-courtyard" class="marker" type="button" aria-label="Explore the Armenian Courtyard"><span aria-hidden="true"><i></i></span></button><button id="enter-marimo" class="marker" type="button" aria-label="Explore Marimo"><span aria-hidden="true"><i></i></span></button><button id="enter-mad" class="marker" type="button" aria-label="Explore MAD BARs HOUSE"><span aria-hidden="true"><i></i></span></button><button id="tree-marker" class="marker" type="button" aria-label="Decorate the Christmas tree" hidden><span aria-hidden="true"><i>🎄</i></span></button><div id="tree-scene" aria-label="Christmas tree" hidden><img id="tree-art" src="christmas-tree.webp" alt="" fetchpriority="low" decoding="async"></div><div id="gift" aria-hidden="true" hidden><span class="gift-box"></span><span class="gift-lid"></span></div><p id="final-message" tabindex="-1" hidden><img src="final-lettering.webp" alt="I miss you too."></p></div></div>
+<div id="stage-shell"><div id="stage" tabindex="-1" aria-label="Game scene"><div id="scene-art"><canvas width="800" height="980" aria-hidden="true"></canvas></div><canvas id="portrait" width="160" height="160" aria-hidden="true" hidden></canvas><button id="enter" class="marker" type="button" aria-label="Explore Spektr"><span aria-hidden="true"><i></i></span></button><button id="enter-bakery" class="marker" type="button" aria-label="Explore Cheese Bakery 2.0"><span aria-hidden="true"><i></i></span></button><button id="enter-courtyard" class="marker" type="button" aria-label="Explore the Armenian Courtyard"><span aria-hidden="true"><i></i></span></button><button id="enter-marimo" class="marker" type="button" aria-label="Explore Marimo"><span aria-hidden="true"><i></i></span></button><button id="enter-mad" class="marker" type="button" aria-label="Explore MAD BARs HOUSE"><span aria-hidden="true"><i></i></span></button><button id="tree-marker" class="marker" type="button" aria-label="Decorate the Christmas tree" hidden><span aria-hidden="true"><i>🎄</i></span></button><div id="tree-scene" aria-label="Christmas tree" hidden><img id="tree-art" src="christmas-tree.webp" alt="" fetchpriority="low" decoding="async"></div><div id="gift" aria-hidden="true" hidden><span class="gift-box"></span><span class="gift-lid"></span></div><p id="final-message" tabindex="-1" hidden><img src="final-lettering.webp" alt="I miss you too."></p></div></div>
 <footer><p id="hint" aria-live="polite">Tap the magnifying glass to visit Spektr.</p><ul id="list" aria-label="Items to find" hidden></ul><div id="tree-tray" role="group" aria-label="Hearts to hang" hidden></div><button id="back" hidden>Back to the square</button><span id="feedback" role="status"></span></footer></main>
 <dialog id="guide" aria-label="Dialogue" aria-describedby="guide-copy">
  <img id="guide-face" src="zhenya-talking.webp" alt="">
@@ -686,8 +688,68 @@ play.addEventListener('click',()=>{
   });
  },{accessibleLabel:'Next line'});
 });
+const sceneArt=document.querySelector('#scene-art');
+const searchView={scale:1,x:0,y:0};
+let searchGesture=null;
+let searchMoved=false;
+
+function setSearchView(scale,x,y){
+ const limit=(offset,size)=>Math.min(0,Math.max(size*(1-scale),offset));
+ Object.assign(searchView,{scale,x:limit(x,stage.clientWidth),y:limit(y,stage.clientHeight)});
+ sceneArt.style.transform=scale===1?'':'translate('+searchView.x+'px,'+searchView.y+'px) scale('+scale+')';
+}
+function resetSearchView(){
+ stage.removeAttribute('data-search-zoom');
+ searchGesture=null;
+ searchMoved=false;
+ setSearchView(1,0,0);
+}
+function touchFrame(touches){
+ const [first,second]=touches;
+ const bounds=stage.getBoundingClientRect();
+ return {
+  fingers:touches.length,
+  x:(second?(first.clientX+second.clientX)/2:first.clientX)-bounds.left,
+  y:(second?(first.clientY+second.clientY)/2:first.clientY)-bounds.top,
+  distance:second?Math.max(1,Math.hypot(first.clientX-second.clientX,first.clientY-second.clientY)):1
+ };
+}
+stage.addEventListener('touchstart',event=>{
+ if(!stage.hasAttribute('data-search-zoom'))return;
+ if(!searchGesture)searchMoved=false;
+ searchMoved ||= event.touches.length>1;
+ searchGesture={...touchFrame(event.touches),view:{...searchView}};
+ if(searchMoved&&event.cancelable)event.preventDefault();
+},{passive:false});
+stage.addEventListener('touchmove',event=>{
+ if(!searchGesture)return;
+ const current=touchFrame(event.touches);
+ const {view,x,y,distance,fingers}=searchGesture;
+ if(fingers===1&&view.scale===1)return;
+ if(!searchMoved&&Math.hypot(current.x-x,current.y-y)<7)return;
+ searchMoved=true;
+ if(event.cancelable)event.preventDefault();
+ const scale=Math.max(1,Math.min(3,view.scale*current.distance/distance));
+ const ratio=scale/view.scale;
+ setSearchView(scale,current.x-(x-view.x)*ratio,current.y-(y-view.y)*ratio);
+},{passive:false});
+stage.addEventListener('touchend',event=>{
+ if(!searchGesture)return;
+ if(searchMoved&&event.cancelable)event.preventDefault();
+ searchGesture=event.touches.length?{...touchFrame(event.touches),view:{...searchView}}:null;
+},{passive:false});
+stage.addEventListener('touchcancel',()=>{searchGesture=null;});
+for(const type of ['gesturestart','gesturechange']){
+ stage.addEventListener(type,event=>{
+  if(stage.hasAttribute('data-search-zoom'))event.preventDefault();
+ },{passive:false});
+}
+new ResizeObserver(()=>{
+ setSearchView(searchView.scale,searchView.x,searchView.y);
+}).observe(stage);
 function beginSearch(){
  active.introduced=true;guide.close();
+ stage.dataset.searchZoom="";
  main.classList.add('searching');
  list.replaceChildren(...active.items.map(item=>item.entry));
  list.hidden=false;hint.hidden=true;back.hidden=false;
@@ -721,6 +783,7 @@ async function openCafe(){
  guideLine(copy,'Start searching',beginSearch);
 }
 function showMap(){
+ resetSearchView();
  onTerrace=false;inside=false;portrait.hidden=true;title.textContent='Winter in Lviv';back.hidden=true;list.hidden=true;hint.hidden=false;
  main.classList.remove('searching');
  main.classList.add('map-view');
@@ -735,6 +798,7 @@ function showMap(){
  if(!main.hidden)stage.focus({preventScroll:true});
 }
 function showTerrace(){
+ resetSearchView();
  onTerrace=true;portrait.hidden=true;title.textContent='The terrace';
  for(const item of mad.items)item.button.hidden=true;
  list.hidden=true;hint.hidden=false;hint.textContent='Snow over the rooftops of Lviv.';
@@ -958,7 +1022,7 @@ for(const location of locations){
   check.className='check';check.textContent='✓';check.setAttribute('aria-hidden','true');
   entry.append(picture,check);item.picture=picture;
   const button=document.createElement('button');item.button=button;button.className='target';button.type='button';button.hidden=true;button.setAttribute('aria-label',item.name);
-  stage.append(button);
+  sceneArt.append(button);
   button.addEventListener('click',async()=>{
    button.disabled=true;
    happyUntil=performance.now()+1200;inFlight++;back.disabled=true;
