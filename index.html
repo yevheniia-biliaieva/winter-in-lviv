@@ -46,8 +46,8 @@ footer{color:#f8e5d4}
 #rotate{padding:24px;text-align:center}
 #rotate p{margin:12px 0 0;color:#e6cbba}
 .phone{display:inline-grid;place-items:center;border:2px solid #ecc8a1;border-radius:9px;width:48px;height:34px;font-size:20px;color:#ffdfaa}
-#splash{width:min(100%,calc((100svh - 22px) * 16 / 9),1120px);aspect-ratio:16/9;display:grid;place-items:end center;border:1px solid #e8c8aa5c;border-radius:16px;overflow:hidden;background:linear-gradient(0deg,#211827da,transparent 70%),var(--splash-art,#4b415a) center/cover}
-#splash-actions{text-align:center;padding:clamp(10px,4vh,32px)}
+#splash{position:fixed;inset:0 0 auto;width:100%;height:var(--visible-height,100dvh);display:grid;place-items:end center;overflow:hidden;background:linear-gradient(0deg,#211827da,transparent 70%),var(--splash-art,#4b415a) center/cover}
+#splash-actions{text-align:center;padding:clamp(10px,4vh,32px);padding-bottom:max(clamp(10px,4vh,32px),env(safe-area-inset-bottom))}
 #splash h1{font-size:clamp(30px,9vh,58px);margin-bottom:8px}
 #splash button{min-width:105px}
 #guide{width:min(88vw,520px);text-align:left;display:grid;grid-template-columns:clamp(56px,16vw,94px) 1fr;gap:14px;align-items:center}
@@ -115,7 +115,6 @@ footer{color:#f8e5d4}
  #rotate{display:none}
  html,body{overflow:hidden;overscroll-behavior:none}
  body{height:var(--visible-height,100dvh);min-height:0;padding:max(4px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
- #splash{width:min(100%,calc((var(--visible-height,100dvh) - max(4px,env(safe-area-inset-top)) - max(4px,env(safe-area-inset-bottom))) * 16 / 9),1120px)}
  main{display:grid;grid-template-columns:minmax(0,1fr);height:100%;min-height:0}
  #stage-shell{display:grid;place-items:center;container-type:size;min-width:0;min-height:0}
  main{position:relative;grid-template-rows:minmax(0,1fr);gap:0;width:100%;padding:0;border:0;border-radius:0;box-shadow:none;background:none!important}
@@ -1245,7 +1244,7 @@ for(const location of locations){
  for(const item of location.items){
   const entry=document.createElement('li');item.entry=entry;
   const picture=document.createElement('img');
-  picture.src='item-'+item.key+'.webp';picture.alt=item.name;
+  picture.src='item-'+item.key+'.webp?v=2';picture.alt=item.name;
   const check=document.createElement('span');
   check.className='check';check.textContent='✓';check.setAttribute('aria-hidden','true');
   entry.append(picture,check);item.picture=picture;
