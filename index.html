@@ -43,9 +43,47 @@ main:not(.map-view) :is(.map-dog,.dog-speech){display:none}
 footer{color:#f8e5d4}
 
 *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#171c2c;color:#fff4df;font:16px system-ui}main{width:min(100%,460px);background:#242a3c;padding:16px;border-radius:24px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px 12px}h1{font:600 28px Georgia;margin:0}#score{white-space:nowrap;color:#ffc2bb}#stage{position:relative;overflow:hidden;border-radius:16px;aspect-ratio:400/490}canvas{width:100%;height:100%;display:block}button{font:inherit;cursor:pointer;touch-action:manipulation;color:#322431;background:#ffdfaa;border:0;border-radius:12px;padding:10px 14px}button{-webkit-tap-highlight-color:transparent;outline:none}html[data-keyboard] button:focus-visible{outline:2px solid #ffdfaa;outline-offset:-3px}#stage:focus{outline:none}.target{position:absolute;transform:translate(-50%,-50%);padding:0;min-width:44px;min-height:44px;background:transparent}#portrait{position:absolute;right:10px;top:10px;width:clamp(56px,18%,82px);height:auto;aspect-ratio:1;border:2px solid #ffdfaa;border-radius:50%;background:#fff0d8;pointer-events:none;box-shadow:0 3px 12px #30212e66}footer{padding:12px 4px 0}p{margin:0 0 8px}ul{margin:10px 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:14px}dialog{border:0;border-radius:20px;color:#3f2936;background:#fff2da;text-align:center;padding:26px;max-width:90vw}dialog::backdrop{background:#151827aa}[hidden]{display:none!important}
-#rotate{padding:24px;text-align:center}
-#rotate p{margin:12px 0 0;color:#e6cbba}
-.phone{display:inline-grid;place-items:center;border:2px solid #ecc8a1;border-radius:9px;width:48px;height:34px;font-size:20px;color:#ffdfaa}
+#rotate{
+ position:fixed;inset:0 0 auto;min-height:var(--visible-height,100dvh);
+ display:grid;place-content:center;justify-items:center;gap:clamp(14px,3.5dvh,30px);
+ padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));
+ text-align:center;
+ background:
+  radial-gradient(circle at 18% 24%,#fff1d87a 0 1px,transparent 2px),
+  radial-gradient(circle at 80% 70%,#fff1d855 0 1px,transparent 2px),
+  radial-gradient(circle at 77% 25%,#fff1d85c 0 1px,transparent 2px),
+  radial-gradient(circle at 23% 78%,#fff1d84a 0 1px,transparent 2px),
+  radial-gradient(ellipse at 50% 43%,#40354e 0%,#27243b 49%,#171c2c 100%);
+}
+#rotate h1{font:600 clamp(25px,7.6vw,40px)/1.1 Georgia,serif;text-wrap:balance}
+.rotate-figure{position:relative;width:min(75vw,43dvh,340px);aspect-ratio:1}
+.rotate-phone{
+ position:absolute;inset:17% 33%;border:2px solid #ffe1b3;border-radius:16%;
+ background:linear-gradient(150deg,#fff4df26,#2d273d55 60%);
+ box-shadow:0 0 28px #ffb67544,inset 0 0 18px #fff2cf18;
+ transform:rotate(28deg);animation:phone-turn 3.8s ease-in-out infinite;
+}
+.rotate-phone::before,.rotate-phone::after{
+ content:"";position:absolute;left:50%;transform:translateX(-50%);border-radius:999px;background:#ffe1b3;
+}
+.rotate-phone::before{top:6%;width:28%;height:3%}
+.rotate-phone::after{bottom:5%;width:35%;height:1.5%;opacity:.65}
+.rotate-arrow{
+ position:absolute;top:7%;left:52%;width:35%;height:21%;
+ border:2px solid transparent;border-top-color:#ecc8a1;border-right-color:#ecc8a1;
+ border-radius:0 100% 0 0;transform:rotate(23deg);
+ filter:drop-shadow(0 0 5px #ffca8c77);
+}
+.rotate-arrow::after{
+ content:"";position:absolute;right:-6%;bottom:1%;width:18%;aspect-ratio:1;
+ border:2px solid #ecc8a1;border-top:0;border-left:0;transform:rotate(29deg);
+}
+.rotate-arrow.reverse{top:auto;bottom:7%;left:auto;right:52%;transform:rotate(203deg)}
+@keyframes phone-turn{
+ 0%,12%,100%{transform:rotate(20deg)}
+ 52%,72%{transform:rotate(65deg)}
+}
+@media(prefers-reduced-motion:reduce){.rotate-phone{animation:none}}
 #splash{position:fixed;inset:0 0 auto;width:100%;height:var(--visible-height,100dvh);display:grid;place-items:end center;overflow:hidden;background:linear-gradient(0deg,#211827da,transparent 70%),var(--splash-art,#4b415a) center/cover}
 #splash-actions{text-align:center;padding:clamp(10px,4vh,32px);padding-bottom:max(clamp(10px,4vh,32px),env(safe-area-inset-bottom))}
 #splash h1{font-size:clamp(30px,9vh,58px);margin-bottom:8px}
@@ -151,10 +189,13 @@ footer{color:#f8e5d4}
  dialog h2{margin:4px 0 10px}
 }
 </style>
-<section id="rotate" aria-label="Rotate your phone">
- <span class="phone" aria-hidden="true">↻</span>
- <h1>Turn your phone sideways</h1>
- <p>Winter in Lviv is played in landscape.</p>
+<section id="rotate" aria-labelledby="rotate-title">
+ <div class="rotate-figure" aria-hidden="true">
+  <span class="rotate-arrow"></span>
+  <span class="rotate-phone"></span>
+  <span class="rotate-arrow reverse"></span>
+ </div>
+ <h1 id="rotate-title">Rotate your phone</h1>
 </section>
 <section id="splash" hidden>
  <div id="splash-actions"><h1>Winter in Lviv</h1><button id="play" type="button">Play</button></div>
