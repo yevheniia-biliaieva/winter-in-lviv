@@ -16,8 +16,7 @@ body{background:radial-gradient(ellipse at 50% 30%,#58445c 0%,#27243b 57%,#16192
 main{border:1px solid #edcda542;box-shadow:0 22px 65px #14101a99;background:linear-gradient(155deg,#40354e,#262336 65%)!important}
 h1{letter-spacing:-.025em;text-shadow:0 2px 8px #10091480}
 .header-controls{display:flex;align-items:center;gap:8px}
-#music-toggle,#fullscreen-toggle{display:grid;place-items:center;width:44px;min-height:32px;padding:2px 6px;background:#59415b;color:#ffdfaa;border:1px solid #edcda54a;font-size:21px;line-height:1}
-#fullscreen-toggle{font-size:22px}
+#music-toggle{display:grid;place-items:center;width:44px;min-height:32px;padding:2px 6px;background:#59415b;color:#ffdfaa;border:1px solid #edcda54a;font-size:21px;line-height:1}
 #music-toggle[aria-pressed=false]{color:#ecdfdc}
 #music-toggle[aria-pressed=false] span{text-decoration:line-through}
 #score{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;background:#6c4357;border:1px solid #f1b8b04a;border-radius:999px}
@@ -106,6 +105,15 @@ footer{color:#f8e5d4}
  #stage-shell{display:grid;place-items:center;container-type:size;min-width:0;min-height:0}
  #stage{width:min(100cqw,177.7778cqh);height:min(100cqh,56.25cqw);aspect-ratio:16/9;border-radius:9px;outline-offset:-1px}
  #stage[data-pan]{width:100%;height:100%;aspect-ratio:auto}
+ main.map-view{position:relative;grid-template-rows:minmax(0,1fr);gap:0;width:100%;padding:0;border:0;border-radius:0;box-shadow:none;background:none!important}
+ .map-view #stage{border-radius:0;outline:none;box-shadow:none}
+ .map-view header{position:absolute;z-index:4;top:7px;left:7px;right:7px;padding:0;gap:6px;pointer-events:none}
+ .map-view #title,.map-view .header-controls{background:#2422339c;border:1px solid #fff3dd72;box-shadow:0 2px 14px #1a152f4d;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+ .map-view #title{padding:6px 10px;border-radius:11px;font-size:clamp(15px,4.6dvh,23px)}
+ .map-view .header-controls{gap:3px;border-radius:11px;padding:2px 7px 2px 2px}
+ .map-view #music-toggle{pointer-events:auto;width:38px;min-height:33px;background:#fff0d51a;border-color:transparent;color:#fff2dd}
+ .map-view #score{background:transparent;border:0;padding:2px 0}
+ .map-view footer{display:none}
  header{padding:0 2px 2px}
  h1{font-size:clamp(16px,5dvh,26px)}
  #score{font-size:13px;padding:2px 8px}
@@ -125,7 +133,7 @@ footer{color:#f8e5d4}
 <section id="splash" hidden>
  <div id="splash-actions"><h1>Winter in Lviv</h1><button id="play" type="button">Play</button></div>
 </section>
-<main hidden><header><h1 id="title">Winter in Lviv</h1><div class="header-controls"><button id="fullscreen-toggle" type="button" aria-label="Enter fullscreen" hidden><span aria-hidden="true">⛶</span></button><button id="music-toggle" type="button" aria-label="Background music" aria-pressed="false"><span aria-hidden="true">♫</span></button><strong id="score" role="status"><span class="score-hearts" aria-hidden="true">♡♡♡♡♡</span><span id="heart-count" aria-label="0 of 5 hearts">0/5</span></strong></div></header>
+<main hidden><header><h1 id="title">Winter in Lviv</h1><div class="header-controls"><button id="music-toggle" type="button" aria-label="Background music" aria-pressed="false"><span aria-hidden="true">♫</span></button><strong id="score" role="status"><span class="score-hearts" aria-hidden="true">♡♡♡♡♡</span><span id="heart-count" aria-label="0 of 5 hearts">0/5</span></strong></div></header>
 <div id="stage-shell"><div id="stage" tabindex="-1" aria-label="Game scene"><canvas width="800" height="980" aria-hidden="true"></canvas><canvas id="portrait" width="160" height="160" aria-hidden="true" hidden></canvas><button id="enter" class="marker" type="button" aria-label="Explore Spektr"><span aria-hidden="true"><i></i></span></button><button id="enter-bakery" class="marker" type="button" aria-label="Explore Cheese Bakery 2.0"><span aria-hidden="true"><i></i></span></button><button id="enter-courtyard" class="marker" type="button" aria-label="Explore the Armenian Courtyard"><span aria-hidden="true"><i></i></span></button><button id="enter-marimo" class="marker" type="button" aria-label="Explore Marimo"><span aria-hidden="true"><i></i></span></button><button id="enter-mad" class="marker" type="button" aria-label="Explore MAD BARs HOUSE"><span aria-hidden="true"><i></i></span></button><button id="tree-marker" class="marker" type="button" aria-label="Decorate the Christmas tree" hidden><span aria-hidden="true"><i>🎄</i></span></button><div id="tree-scene" aria-label="Christmas tree" hidden><img id="tree-art" src="christmas-tree.webp" alt="" fetchpriority="low" decoding="async"></div><div id="gift" aria-hidden="true" hidden><span class="gift-box"></span><span class="gift-lid"></span></div><p id="final-message" tabindex="-1" hidden><img src="final-lettering.webp" alt="I miss you too."></p></div></div>
 <footer><p id="hint" aria-live="polite">Tap the magnifying glass to visit Spektr.</p><ul id="list" aria-label="Items to find" hidden></ul><div id="tree-tray" role="group" aria-label="Hearts to hang" hidden></div><button id="back" hidden>Back to the square</button><span id="feedback" role="status"></span></footer></main>
 <dialog id="guide" aria-label="Dialogue" aria-describedby="guide-copy">
@@ -609,35 +617,14 @@ const feedback=document.querySelector('#feedback');
 const finalMessage=document.querySelector('#final-message');
 
 let playing=false, guideAction;
-const fullscreenButton=document.querySelector('#fullscreen-toggle');
-const fullscreenIcon=fullscreenButton.querySelector('span');
-const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-const fullscreenSupported=!standalone&&document.fullscreenEnabled&&typeof document.documentElement.requestFullscreen==='function';
-const handheld=matchMedia('(pointer: coarse)');
 function syncVisibleHeight(){
  const viewport=window.visualViewport;
  const height=viewport&&Math.abs(viewport.scale-1)<.02?Math.min(innerHeight,viewport.height):innerHeight;
  document.documentElement.style.setProperty('--visible-height',Math.floor(height)+'px');
 }
-function showFullscreenState(){
- const fullscreen=Boolean(document.fullscreenElement);
- fullscreenButton.hidden=!fullscreenSupported;
- fullscreenButton.setAttribute('aria-label',fullscreen?'Exit fullscreen':'Enter fullscreen');
- fullscreenIcon.textContent=fullscreen?'↙':'⛶';
- syncVisibleHeight();
-}
-function enterFullscreen(){
- if(!fullscreenSupported||document.fullscreenElement)return;
- document.documentElement.requestFullscreen().catch(showFullscreenState);
-}
-fullscreenButton.addEventListener('click',()=>{
- if(document.fullscreenElement)document.exitFullscreen().catch(showFullscreenState);
- else enterFullscreen();
-});
-document.addEventListener('fullscreenchange',showFullscreenState);
 window.addEventListener('resize',syncVisibleHeight);
 window.visualViewport?.addEventListener('resize',syncVisibleHeight);
-showFullscreenState();
+syncVisibleHeight();
 function updateOrientation(){
  const rotated=landscape.matches;
  document.querySelector('#rotate').inert=rotated;
@@ -689,7 +676,6 @@ musicToggle.addEventListener('click',()=>{
 });
 play.addEventListener('click',()=>{
  startMusic();
- if(handheld.matches&&landscape.matches)enterFullscreen();
  guideLine("Hey! If you can’t come to Lviv for Christmas, Lviv will come to you.",'→',()=>{
   guideLine("I hope you’re ready to go café-hopping again.",'Start playing',()=>{
    guide.close();
@@ -709,7 +695,7 @@ function beginSearch(){
  for(const item of active.items)item.button.hidden=item.found;
 }
 async function openCafe(){
- inside=true;stage.removeAttribute('data-pan');portrait.hidden=false;
+ inside=true;stage.removeAttribute('data-pan');main.classList.remove('map-view');portrait.hidden=false;
  for(const location of locations){location.marker.hidden=true;location.marker.disabled=false;}
  title.textContent=active.name;hint.textContent='';
  if(active===marimo){
@@ -737,9 +723,10 @@ async function openCafe(){
 function showMap(){
  onTerrace=false;inside=false;portrait.hidden=true;title.textContent='Winter in Lviv';back.hidden=true;list.hidden=true;hint.hidden=false;
  main.classList.remove('searching');
+ main.classList.add('map-view');
  stage.dataset.pan='';
  focusCamera(standingPoint());
- hint.textContent='Drag the map to explore. Tap a magnifying glass to visit.';
+ hint.textContent='';
  for(const location of locations){
   location.marker.hidden=false;
   for(const item of location.items)item.button.hidden=true;
@@ -784,6 +771,7 @@ bindMapMarker(treeMarker,()=>{
  hint.textContent='Walking to the Christmas tree…';
  startJourney(treeDestination,()=>{
   treeScene.hidden=false;treeTray.hidden=false;stage.removeAttribute('data-pan');
+  main.classList.remove('map-view');
   main.classList.add('searching');
   title.textContent='Decorate the tree';hint.hidden=true;
   ornaments[0].focus();
