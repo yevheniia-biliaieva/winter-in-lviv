@@ -158,16 +158,7 @@ footer{color:#f8e5d4}
 </section>
 <main hidden><header><h1 id="title">Winter in Lviv</h1><div class="header-controls"><button id="music-toggle" type="button" aria-label="Background music" aria-pressed="false"><span aria-hidden="true">♫</span></button><strong id="score" role="status"><span class="score-hearts" aria-hidden="true">♡♡♡♡♡</span><span id="heart-count" aria-label="0 of 5 hearts">0/5</span></strong></div></header>
 <div id="stage-shell"><div id="stage" tabindex="-1" aria-label="Game scene"><div id="scene-art"><canvas width="800" height="980" aria-hidden="true"></canvas>
-<svg id="saint-nicholas" viewBox="0 0 96 42" role="img" aria-label="Saint Nicholas flying in a sleigh with presents" hidden>
- <path d="M11 34h57q12 0 15-8M23 27l-2 7m40-7 3 7" fill="none" stroke="#f5c777" stroke-width="2.4" stroke-linecap="round"/>
- <path d="M12 13h8l4 8h39l9-10h7l-4 15-9 4H24Q14 28 12 13Z" fill="#a52f43" stroke="#f1b079" stroke-width="1.5"/>
- <path d="M69 19 88 7m-2 10 8-3m-10 8 8-1" stroke="#f5d7a0" stroke-width="1.5" opacity=".72" stroke-linecap="round"/>
- <rect x="24" y="11" width="13" height="11" rx="1" fill="#568376"/><path d="M30 11v11m-6-6h13" stroke="#ffce81" stroke-width="1.8"/>
- <rect x="37" y="14" width="10" height="8" rx="1" fill="#8b668e"/><path d="M42 14v8m-5-4h10" stroke="#ffcf9e" stroke-width="1.7"/>
- <path d="M44 23q2-12 11-12l12 10-5 3Z" fill="#a53c4c" stroke="#f5c579" stroke-width="1.3"/>
- <path d="M59 11q7 1 7 5l-7 4-7-6Z" fill="#fff3d7"/><circle cx="58" cy="10" r="5" fill="#ebbd9a"/>
- <path d="M51 10 53 4l6-3 4 5 1 4Z" fill="#c15361" stroke="#f7ca7f" stroke-width="1.5"/>
-</svg></div><canvas id="portrait" width="160" height="160" aria-hidden="true" hidden></canvas><button id="enter" class="marker" type="button" aria-label="Explore Spektr"><span aria-hidden="true"><i></i></span></button><button id="enter-bakery" class="marker" type="button" aria-label="Explore Cheese Bakery 2.0"><span aria-hidden="true"><i></i></span></button><button id="enter-courtyard" class="marker" type="button" aria-label="Explore the Armenian Courtyard"><span aria-hidden="true"><i></i></span></button><button id="enter-marimo" class="marker" type="button" aria-label="Explore Marimo"><span aria-hidden="true"><i></i></span></button><button id="enter-mad" class="marker" type="button" aria-label="Explore MAD BARs HOUSE"><span aria-hidden="true"><i></i></span></button><button id="tree-marker" class="marker" type="button" aria-label="Decorate the Christmas tree" hidden><span aria-hidden="true"><i>🎄</i></span></button><div id="tree-scene" aria-label="Christmas tree" hidden><img id="tree-art" src="christmas-tree.webp" alt="" fetchpriority="low" decoding="async"></div><div id="gift" aria-hidden="true" hidden><span class="gift-box"></span><span class="gift-lid"></span></div><button id="reunion-tap" type="button" aria-label="Jump together" hidden></button><div id="final-message" hidden><img src="final-lettering.webp?v=2" alt="I miss you"><button id="final-return" type="button">Return to the city</button></div></div></div>
+<img id="saint-nicholas" src="terrace-sleigh.webp" alt="Saint Nicholas flying in a sleigh with presents" hidden></div><canvas id="portrait" width="160" height="160" aria-hidden="true" hidden></canvas><button id="enter" class="marker" type="button" aria-label="Explore Spektr"><span aria-hidden="true"><i></i></span></button><button id="enter-bakery" class="marker" type="button" aria-label="Explore Cheese Bakery 2.0"><span aria-hidden="true"><i></i></span></button><button id="enter-courtyard" class="marker" type="button" aria-label="Explore the Armenian Courtyard"><span aria-hidden="true"><i></i></span></button><button id="enter-marimo" class="marker" type="button" aria-label="Explore Marimo"><span aria-hidden="true"><i></i></span></button><button id="enter-mad" class="marker" type="button" aria-label="Explore MAD BARs HOUSE"><span aria-hidden="true"><i></i></span></button><button id="tree-marker" class="marker" type="button" aria-label="Decorate the Christmas tree" hidden><span aria-hidden="true"><i>🎄</i></span></button><div id="tree-scene" aria-label="Christmas tree" hidden><img id="tree-art" src="christmas-tree.webp" alt="" fetchpriority="low" decoding="async"></div><div id="gift" aria-hidden="true" hidden><span class="gift-box"></span><span class="gift-lid"></span></div><button id="reunion-tap" type="button" aria-label="Jump together" hidden></button><div id="final-message" hidden><img src="final-lettering.webp?v=2" alt="I miss you"><button id="final-return" type="button">Return to the city</button></div></div></div>
 <footer><p id="hint" aria-live="polite">Tap the magnifying glass to visit Spektr.</p><ul id="list" aria-label="Items to find" hidden></ul><div id="tree-tray" role="group" aria-label="Hearts to hang" hidden></div><button id="back" hidden>Back to the square</button><span id="feedback" role="status"></span></footer></main>
 <dialog id="guide" aria-label="Dialogue" aria-describedby="guide-copy">
  <img id="guide-face" src="zhenya-talking.webp" alt="">
@@ -894,7 +885,7 @@ async function openCafe(){
   ?"Look closely at the walls. Four little mosaics are hiding in the courtyard, each wearing a different mask."
   :active===bakery
   ?"Remember those window seats? There are four things to find here, including a ring that was almost lost."
-  :"Of course we had to stop by Spektr. We can’t leave without having coffee here!";
+  :"Let’s get a coffee while we’re here. I’ve missed this place.";
  guideLine(copy,'Start searching',beginSearch);
 }
 function showMap(){
@@ -922,7 +913,7 @@ function showTerrace(){
  list.hidden=true;hint.hidden=false;hint.textContent='Snow over the rooftops of Lviv.';
  main.classList.remove('searching');
  back.hidden=true;
- guideLine('I hope we get to look at this view together again someday.','I’d love that',()=>{
+ guideLine('Pretty view, right? Let’s take a closer look. Try zooming in. What’s that up in the sky?','Let’s look',()=>{
   guide.close();
   stage.dataset.searchZoom='';
   back.hidden=false;back.textContent='Return to the city';back.focus();
