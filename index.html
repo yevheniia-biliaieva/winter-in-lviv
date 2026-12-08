@@ -3,6 +3,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Winter in Lviv</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Winter in Lviv">
+<meta name="theme-color" content="#262336">
 <link rel="preload" href="christmas-tree.webp" as="image" fetchpriority="low">
 <style>
 
@@ -100,6 +105,7 @@ footer{color:#f8e5d4}
  main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);gap:5px;width:min(100%,1440px);height:100%;min-height:0;padding:5px 7px;border-radius:12px}
  #stage-shell{display:grid;place-items:center;container-type:size;min-width:0;min-height:0}
  #stage{width:min(100cqw,177.7778cqh);height:min(100cqh,56.25cqw);aspect-ratio:16/9;border-radius:9px;outline-offset:-1px}
+ #stage[data-pan]{width:100%;height:100%;aspect-ratio:auto}
  header{padding:0 2px 2px}
  h1{font-size:clamp(16px,5dvh,26px)}
  #score{font-size:13px;padding:2px 8px}
@@ -329,7 +335,8 @@ function routeBetween(from,to){
 }
 const camera={x:0,y:0,ready:false};
 const mapScaleX=1.12;
-function mapScaleY(){return mapScaleX*(cityMap.naturalHeight/cityMap.naturalWidth)*16/9;}
+let mapAspect=16/9;
+function mapScaleY(){return Math.max(1,mapScaleX*(cityMap.naturalHeight/cityMap.naturalWidth)*mapAspect);}
 function moveCamera(x,y){
  camera.x=Math.max(0,Math.min(400*mapScaleX-400,x));
  camera.y=Math.max(0,Math.min(490*mapScaleY()-490,y));
@@ -354,6 +361,14 @@ function routeTo(location){
 }
 function updateMarker(){
  const stageHeight=stage.clientHeight;
+ if(cityMap.naturalWidth&&stageHeight&&stage.hasAttribute('data-pan')){
+  const oldScaleY=mapScaleY();
+  mapAspect=stage.clientWidth/stageHeight;
+  const newScaleY=mapScaleY();
+  if(camera.ready&&newScaleY!==oldScaleY){
+   moveCamera(camera.x,(camera.y+245)*newScaleY/oldScaleY-245);
+  }
+ }
  const standingAt=standingPoint();
  const [standingX,standingY]=projectMap(...standingAt);
  const stageWidth=stage.clientWidth;
@@ -462,7 +477,7 @@ function map(t){
   const jump=calm||elapsed<1050||elapsed>2300?0:Math.abs(Math.sin((elapsed-1050)/170))*15;
   y-=cityMap.naturalWidth?jump/mapScaleY():jump;
   if(friendSprite){
-   const height=72, width=height*friendSprite.width/friendSprite.height*400/490*9/16;
+   const height=72, width=height*friendSprite.width/friendSprite.height*400/490/(stage.hasAttribute('data-pan')?mapAspect:16/9);
    const [friendX,friendY]=projectMap(doorX+(treeX-16-doorX)*progress,doorY+(treeY-doorY)*progress);
    const step=calm||progress===1?0:Math.abs(Math.sin(elapsed/83))*4;
    oval(friendX,friendY+1,12,3,'#50496665');
@@ -473,7 +488,7 @@ function map(t){
  if(sprites){
   const walking=departure!==null&&!calm;
   const frame=sprites[walking?1:0], height=66;
-  const width=height*frame.width/frame.height*(landscape.matches?400/490*9/16:1);
+  const width=height*frame.width/frame.height*(landscape.matches?400/490/(stage.hasAttribute('data-pan')?mapAspect:16/9):1);
   oval(x,y+1,15,4,'#50496665');
   c.save();
   c.translate(x,y-(walking?Math.abs(Math.sin(t/57))*3:0));
@@ -596,7 +611,8 @@ const finalMessage=document.querySelector('#final-message');
 let playing=false, guideAction;
 const fullscreenButton=document.querySelector('#fullscreen-toggle');
 const fullscreenIcon=fullscreenButton.querySelector('span');
-const fullscreenSupported=document.fullscreenEnabled&&typeof document.documentElement.requestFullscreen==='function';
+const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+const fullscreenSupported=!standalone&&document.fullscreenEnabled&&typeof document.documentElement.requestFullscreen==='function';
 const handheld=matchMedia('(pointer: coarse)');
 function syncVisibleHeight(){
  const viewport=window.visualViewport;
@@ -846,6 +862,7 @@ function hangHeart(ornament,branch){
    treeScene.hidden=true;treeTray.hidden=true;
    main.classList.remove('searching');
    title.textContent='Winter in Lviv';
+   mapAspect=16/9;
    focusCamera(routeTo(treeDestination).at(-1));
    endingAt=performance.now();
    setTimeout(()=>{
