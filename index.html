@@ -11,7 +11,8 @@ body{background:radial-gradient(ellipse at 50% 30%,#58445c 0%,#27243b 57%,#16192
 main{border:1px solid #edcda542;box-shadow:0 22px 65px #14101a99;background:linear-gradient(155deg,#40354e,#262336 65%)!important}
 h1{letter-spacing:-.025em;text-shadow:0 2px 8px #10091480}
 .header-controls{display:flex;align-items:center;gap:8px}
-#music-toggle{display:grid;place-items:center;width:44px;min-height:32px;padding:2px 6px;background:#59415b;color:#ffdfaa;border:1px solid #edcda54a;font-size:21px;line-height:1}
+#music-toggle,#fullscreen-toggle{display:grid;place-items:center;width:44px;min-height:32px;padding:2px 6px;background:#59415b;color:#ffdfaa;border:1px solid #edcda54a;font-size:21px;line-height:1}
+#fullscreen-toggle{font-size:22px}
 #music-toggle[aria-pressed=false]{color:#ecdfdc}
 #music-toggle[aria-pressed=false] span{text-decoration:line-through}
 #score{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;background:#6c4357;border:1px solid #f1b8b04a;border-radius:999px}
@@ -93,18 +94,20 @@ footer{color:#f8e5d4}
 }
 @media (orientation: landscape){
  #rotate{display:none}
- body{padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
- main{display:grid;grid-template-columns:1fr;gap:5px;width:min(100%,calc((100svh - 62px) * 1.778 + 16px),1120px);padding:7px;border-radius:14px}
- main.searching{width:min(100%,calc((100svh - 112px) * 1.778 + 16px),1120px)}
- #stage{aspect-ratio:16/9;border-radius:9px}
+ html,body{overflow:hidden;overscroll-behavior:none}
+ body{height:var(--visible-height,100dvh);min-height:0;padding:max(4px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+ #splash{width:min(100%,calc((var(--visible-height,100dvh) - max(4px,env(safe-area-inset-top)) - max(4px,env(safe-area-inset-bottom))) * 16 / 9),1120px)}
+ main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);gap:5px;width:min(100%,1440px);height:100%;min-height:0;padding:5px 7px;border-radius:12px}
+ #stage-shell{display:grid;place-items:center;container-type:size;min-width:0;min-height:0}
+ #stage{width:min(100cqw,177.7778cqh);height:min(100cqh,56.25cqw);aspect-ratio:16/9;border-radius:9px;outline-offset:-1px}
  header{padding:0 2px 2px}
- h1{font-size:clamp(18px,5vh,26px)}
+ h1{font-size:clamp(16px,5dvh,26px)}
  #score{font-size:13px;padding:2px 8px}
- footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;padding:0 2px;font-size:clamp(11px,3.7vh,15px)}
+ footer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:0 2px;font-size:clamp(11px,3.7dvh,15px)}
  footer p{margin:0}
  #back{padding:6px 8px}
  #portrait{width:clamp(39px,13%,70px);top:7px;right:7px}
- dialog{max-height:92svh;overflow:auto;padding:14px 22px}
+ dialog{max-height:calc(var(--visible-height,100dvh) - 14px);overflow:auto;padding:14px 22px}
  dialog h2{margin:4px 0 10px}
 }
 </style>
@@ -116,8 +119,8 @@ footer{color:#f8e5d4}
 <section id="splash" hidden>
  <div id="splash-actions"><h1>Winter in Lviv</h1><button id="play" type="button">Play</button></div>
 </section>
-<main hidden><header><h1 id="title">Winter in Lviv</h1><div class="header-controls"><button id="music-toggle" type="button" aria-label="Background music" aria-pressed="false"><span aria-hidden="true">♫</span></button><strong id="score" role="status"><span class="score-hearts" aria-hidden="true">♡♡♡♡♡</span><span id="heart-count" aria-label="0 of 5 hearts">0/5</span></strong></div></header>
-<div id="stage" tabindex="-1" aria-label="Game scene"><canvas width="800" height="980" aria-hidden="true"></canvas><canvas id="portrait" width="160" height="160" aria-hidden="true" hidden></canvas><button id="enter" class="marker" type="button" aria-label="Explore Spektr"><span aria-hidden="true"><i></i></span></button><button id="enter-bakery" class="marker" type="button" aria-label="Explore Cheese Bakery 2.0"><span aria-hidden="true"><i></i></span></button><button id="enter-courtyard" class="marker" type="button" aria-label="Explore the Armenian Courtyard"><span aria-hidden="true"><i></i></span></button><button id="enter-marimo" class="marker" type="button" aria-label="Explore Marimo"><span aria-hidden="true"><i></i></span></button><button id="enter-mad" class="marker" type="button" aria-label="Explore MAD BARs HOUSE"><span aria-hidden="true"><i></i></span></button><button id="tree-marker" class="marker" type="button" aria-label="Decorate the Christmas tree" hidden><span aria-hidden="true"><i>🎄</i></span></button><div id="tree-scene" aria-label="Christmas tree" hidden><img id="tree-art" src="christmas-tree.webp" alt="" fetchpriority="low" decoding="async"></div><div id="gift" aria-hidden="true" hidden><span class="gift-box"></span><span class="gift-lid"></span></div><p id="final-message" tabindex="-1" hidden><img src="final-lettering.webp" alt="I miss you too."></p></div>
+<main hidden><header><h1 id="title">Winter in Lviv</h1><div class="header-controls"><button id="fullscreen-toggle" type="button" aria-label="Enter fullscreen" hidden><span aria-hidden="true">⛶</span></button><button id="music-toggle" type="button" aria-label="Background music" aria-pressed="false"><span aria-hidden="true">♫</span></button><strong id="score" role="status"><span class="score-hearts" aria-hidden="true">♡♡♡♡♡</span><span id="heart-count" aria-label="0 of 5 hearts">0/5</span></strong></div></header>
+<div id="stage-shell"><div id="stage" tabindex="-1" aria-label="Game scene"><canvas width="800" height="980" aria-hidden="true"></canvas><canvas id="portrait" width="160" height="160" aria-hidden="true" hidden></canvas><button id="enter" class="marker" type="button" aria-label="Explore Spektr"><span aria-hidden="true"><i></i></span></button><button id="enter-bakery" class="marker" type="button" aria-label="Explore Cheese Bakery 2.0"><span aria-hidden="true"><i></i></span></button><button id="enter-courtyard" class="marker" type="button" aria-label="Explore the Armenian Courtyard"><span aria-hidden="true"><i></i></span></button><button id="enter-marimo" class="marker" type="button" aria-label="Explore Marimo"><span aria-hidden="true"><i></i></span></button><button id="enter-mad" class="marker" type="button" aria-label="Explore MAD BARs HOUSE"><span aria-hidden="true"><i></i></span></button><button id="tree-marker" class="marker" type="button" aria-label="Decorate the Christmas tree" hidden><span aria-hidden="true"><i>🎄</i></span></button><div id="tree-scene" aria-label="Christmas tree" hidden><img id="tree-art" src="christmas-tree.webp" alt="" fetchpriority="low" decoding="async"></div><div id="gift" aria-hidden="true" hidden><span class="gift-box"></span><span class="gift-lid"></span></div><p id="final-message" tabindex="-1" hidden><img src="final-lettering.webp" alt="I miss you too."></p></div></div>
 <footer><p id="hint" aria-live="polite">Tap the magnifying glass to visit Spektr.</p><ul id="list" aria-label="Items to find" hidden></ul><div id="tree-tray" role="group" aria-label="Hearts to hang" hidden></div><button id="back" hidden>Back to the square</button><span id="feedback" role="status"></span></footer></main>
 <dialog id="guide" aria-label="Dialogue" aria-describedby="guide-copy">
  <img id="guide-face" src="zhenya-talking.webp" alt="">
@@ -591,6 +594,34 @@ const feedback=document.querySelector('#feedback');
 const finalMessage=document.querySelector('#final-message');
 
 let playing=false, guideAction;
+const fullscreenButton=document.querySelector('#fullscreen-toggle');
+const fullscreenIcon=fullscreenButton.querySelector('span');
+const fullscreenSupported=document.fullscreenEnabled&&typeof document.documentElement.requestFullscreen==='function';
+const handheld=matchMedia('(pointer: coarse)');
+function syncVisibleHeight(){
+ const viewport=window.visualViewport;
+ const height=viewport&&Math.abs(viewport.scale-1)<.02?Math.min(innerHeight,viewport.height):innerHeight;
+ document.documentElement.style.setProperty('--visible-height',Math.floor(height)+'px');
+}
+function showFullscreenState(){
+ const fullscreen=Boolean(document.fullscreenElement);
+ fullscreenButton.hidden=!fullscreenSupported;
+ fullscreenButton.setAttribute('aria-label',fullscreen?'Exit fullscreen':'Enter fullscreen');
+ fullscreenIcon.textContent=fullscreen?'↙':'⛶';
+ syncVisibleHeight();
+}
+function enterFullscreen(){
+ if(!fullscreenSupported||document.fullscreenElement)return;
+ document.documentElement.requestFullscreen().catch(showFullscreenState);
+}
+fullscreenButton.addEventListener('click',()=>{
+ if(document.fullscreenElement)document.exitFullscreen().catch(showFullscreenState);
+ else enterFullscreen();
+});
+document.addEventListener('fullscreenchange',showFullscreenState);
+window.addEventListener('resize',syncVisibleHeight);
+window.visualViewport?.addEventListener('resize',syncVisibleHeight);
+showFullscreenState();
 function updateOrientation(){
  const rotated=landscape.matches;
  document.querySelector('#rotate').inert=rotated;
@@ -642,6 +673,7 @@ musicToggle.addEventListener('click',()=>{
 });
 play.addEventListener('click',()=>{
  startMusic();
+ if(handheld.matches&&landscape.matches)enterFullscreen();
  guideLine("Hey! If you can’t come to Lviv for Christmas, Lviv will come to you.",'→',()=>{
   guideLine("I hope you’re ready to go café-hopping again.",'Start playing',()=>{
    guide.close();
