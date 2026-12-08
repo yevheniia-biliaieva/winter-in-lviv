@@ -42,7 +42,7 @@ main:not(.map-view) :is(.map-dog,.dog-speech){display:none}
 
 footer{color:#f8e5d4}
 
-*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#171c2c;color:#fff4df;font:16px system-ui}main{width:min(100%,460px);background:#242a3c;padding:16px;border-radius:24px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px 12px}h1{font:600 28px Georgia;margin:0}#score{white-space:nowrap;color:#ffc2bb}#stage{position:relative;overflow:hidden;border-radius:16px;aspect-ratio:400/490}canvas{width:100%;height:100%;display:block}button{font:inherit;cursor:pointer;touch-action:manipulation;color:#322431;background:#ffdfaa;border:0;border-radius:12px;padding:10px 14px}button:focus-visible{outline:3px solid #80dcff;outline-offset:-3px}.target{position:absolute;transform:translate(-50%,-50%);padding:0;min-width:44px;min-height:44px;background:transparent}#portrait{position:absolute;right:10px;top:10px;width:clamp(56px,18%,82px);height:auto;aspect-ratio:1;border:2px solid #ffdfaa;border-radius:50%;background:#fff0d8;pointer-events:none;box-shadow:0 3px 12px #30212e66}footer{padding:12px 4px 0}p{margin:0 0 8px}ul{margin:10px 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:14px}dialog{border:0;border-radius:20px;color:#3f2936;background:#fff2da;text-align:center;padding:26px;max-width:90vw}dialog::backdrop{background:#151827aa}[hidden]{display:none!important}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#171c2c;color:#fff4df;font:16px system-ui}main{width:min(100%,460px);background:#242a3c;padding:16px;border-radius:24px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px 12px}h1{font:600 28px Georgia;margin:0}#score{white-space:nowrap;color:#ffc2bb}#stage{position:relative;overflow:hidden;border-radius:16px;aspect-ratio:400/490}canvas{width:100%;height:100%;display:block}button{font:inherit;cursor:pointer;touch-action:manipulation;color:#322431;background:#ffdfaa;border:0;border-radius:12px;padding:10px 14px}button{-webkit-tap-highlight-color:transparent;outline:none}html[data-keyboard] button:focus-visible{outline:2px solid #ffdfaa;outline-offset:-3px}#stage:focus{outline:none}.target{position:absolute;transform:translate(-50%,-50%);padding:0;min-width:44px;min-height:44px;background:transparent}#portrait{position:absolute;right:10px;top:10px;width:clamp(56px,18%,82px);height:auto;aspect-ratio:1;border:2px solid #ffdfaa;border-radius:50%;background:#fff0d8;pointer-events:none;box-shadow:0 3px 12px #30212e66}footer{padding:12px 4px 0}p{margin:0 0 8px}ul{margin:10px 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:14px}dialog{border:0;border-radius:20px;color:#3f2936;background:#fff2da;text-align:center;padding:26px;max-width:90vw}dialog::backdrop{background:#151827aa}[hidden]{display:none!important}
 #rotate{padding:24px;text-align:center}
 #rotate p{margin:12px 0 0;color:#e6cbba}
 .phone{display:inline-grid;place-items:center;border:2px solid #ecc8a1;border-radius:9px;width:48px;height:34px;font-size:20px;color:#ffdfaa}
@@ -98,6 +98,11 @@ footer{color:#f8e5d4}
 @keyframes gift-lid{70%{opacity:1}100%{transform:translate(35px,-66px) rotate(36deg);opacity:0}}
 @keyframes gift-box{35%{box-shadow:0 -20px 46px 20px #ffd593}100%{opacity:0;transform:scale(.82)}}
 #final-message{position:absolute;inset:0;display:grid;place-items:center;margin:0;background:#382135b5;z-index:2;animation:message-appears .65s ease-out both}
+#final-return{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);min-height:40px;border:1px solid #fff3dd72;background:#242233b8;color:#fff2dd;backdrop-filter:blur(12px)}
+#reunion-tap{position:absolute;z-index:1;transform:translate(-50%,-100%);min-width:44px;min-height:44px;padding:0;background:none}
+#saint-nicholas{position:absolute;width:5.2%;top:26%;left:34%;pointer-events:none;animation:sleigh-flight 8s ease-in-out infinite alternate}
+@keyframes sleigh-flight{from{transform:translate(0,0) rotate(-5deg)}to{transform:translate(265%,15%) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){#saint-nicholas{animation:none}}
 #final-message img{width:min(76%,520px);height:auto;filter:drop-shadow(0 0 12px #eb8e988e)}
 @keyframes message-appears{from{opacity:0;letter-spacing:.06em}to{opacity:1;letter-spacing:normal}}
 @media(prefers-reduced-motion:reduce){#final-message,#gift,#gift.open .gift-lid,#gift.open .gift-box,.tree-branch.hung,.tree-light{animation:none}}
@@ -153,7 +158,17 @@ footer{color:#f8e5d4}
  <div id="splash-actions"><h1>Winter in Lviv</h1><button id="play" type="button">Play</button></div>
 </section>
 <main hidden><header><h1 id="title">Winter in Lviv</h1><div class="header-controls"><button id="music-toggle" type="button" aria-label="Background music" aria-pressed="false"><span aria-hidden="true">♫</span></button><strong id="score" role="status"><span class="score-hearts" aria-hidden="true">♡♡♡♡♡</span><span id="heart-count" aria-label="0 of 5 hearts">0/5</span></strong></div></header>
-<div id="stage-shell"><div id="stage" tabindex="-1" aria-label="Game scene"><div id="scene-art"><canvas width="800" height="980" aria-hidden="true"></canvas></div><canvas id="portrait" width="160" height="160" aria-hidden="true" hidden></canvas><button id="enter" class="marker" type="button" aria-label="Explore Spektr"><span aria-hidden="true"><i></i></span></button><button id="enter-bakery" class="marker" type="button" aria-label="Explore Cheese Bakery 2.0"><span aria-hidden="true"><i></i></span></button><button id="enter-courtyard" class="marker" type="button" aria-label="Explore the Armenian Courtyard"><span aria-hidden="true"><i></i></span></button><button id="enter-marimo" class="marker" type="button" aria-label="Explore Marimo"><span aria-hidden="true"><i></i></span></button><button id="enter-mad" class="marker" type="button" aria-label="Explore MAD BARs HOUSE"><span aria-hidden="true"><i></i></span></button><button id="tree-marker" class="marker" type="button" aria-label="Decorate the Christmas tree" hidden><span aria-hidden="true"><i>🎄</i></span></button><div id="tree-scene" aria-label="Christmas tree" hidden><img id="tree-art" src="christmas-tree.webp" alt="" fetchpriority="low" decoding="async"></div><div id="gift" aria-hidden="true" hidden><span class="gift-box"></span><span class="gift-lid"></span></div><p id="final-message" tabindex="-1" hidden><img src="final-lettering.webp" alt="I miss you too."></p></div></div>
+<div id="stage-shell"><div id="stage" tabindex="-1" aria-label="Game scene"><div id="scene-art"><canvas width="800" height="980" aria-hidden="true"></canvas>
+<svg id="saint-nicholas" viewBox="0 0 96 42" role="img" aria-label="Saint Nicholas flying in a sleigh with presents" hidden>
+ <path d="M11 34h57q12 0 15-8M23 27l-2 7m40-7 3 7" fill="none" stroke="#f5c777" stroke-width="2.4" stroke-linecap="round"/>
+ <path d="M12 13h8l4 8h39l9-10h7l-4 15-9 4H24Q14 28 12 13Z" fill="#a52f43" stroke="#f1b079" stroke-width="1.5"/>
+ <path d="M69 19 88 7m-2 10 8-3m-10 8 8-1" stroke="#f5d7a0" stroke-width="1.5" opacity=".72" stroke-linecap="round"/>
+ <rect x="24" y="11" width="13" height="11" rx="1" fill="#568376"/><path d="M30 11v11m-6-6h13" stroke="#ffce81" stroke-width="1.8"/>
+ <rect x="37" y="14" width="10" height="8" rx="1" fill="#8b668e"/><path d="M42 14v8m-5-4h10" stroke="#ffcf9e" stroke-width="1.7"/>
+ <path d="M44 23q2-12 11-12l12 10-5 3Z" fill="#a53c4c" stroke="#f5c579" stroke-width="1.3"/>
+ <path d="M59 11q7 1 7 5l-7 4-7-6Z" fill="#fff3d7"/><circle cx="58" cy="10" r="5" fill="#ebbd9a"/>
+ <path d="M51 10 53 4l6-3 4 5 1 4Z" fill="#c15361" stroke="#f7ca7f" stroke-width="1.5"/>
+</svg></div><canvas id="portrait" width="160" height="160" aria-hidden="true" hidden></canvas><button id="enter" class="marker" type="button" aria-label="Explore Spektr"><span aria-hidden="true"><i></i></span></button><button id="enter-bakery" class="marker" type="button" aria-label="Explore Cheese Bakery 2.0"><span aria-hidden="true"><i></i></span></button><button id="enter-courtyard" class="marker" type="button" aria-label="Explore the Armenian Courtyard"><span aria-hidden="true"><i></i></span></button><button id="enter-marimo" class="marker" type="button" aria-label="Explore Marimo"><span aria-hidden="true"><i></i></span></button><button id="enter-mad" class="marker" type="button" aria-label="Explore MAD BARs HOUSE"><span aria-hidden="true"><i></i></span></button><button id="tree-marker" class="marker" type="button" aria-label="Decorate the Christmas tree" hidden><span aria-hidden="true"><i>🎄</i></span></button><div id="tree-scene" aria-label="Christmas tree" hidden><img id="tree-art" src="christmas-tree.webp" alt="" fetchpriority="low" decoding="async"></div><div id="gift" aria-hidden="true" hidden><span class="gift-box"></span><span class="gift-lid"></span></div><button id="reunion-tap" type="button" aria-label="Jump together" hidden></button><div id="final-message" hidden><img src="final-lettering.webp" alt="I miss you too."><button id="final-return" type="button">Return to the city</button></div></div></div>
 <footer><p id="hint" aria-live="polite">Tap the magnifying glass to visit Spektr.</p><ul id="list" aria-label="Items to find" hidden></ul><div id="tree-tray" role="group" aria-label="Hearts to hang" hidden></div><button id="back" hidden>Back to the square</button><span id="feedback" role="status"></span></footer></main>
 <dialog id="guide" aria-label="Dialogue" aria-describedby="guide-copy">
  <img id="guide-face" src="zhenya-talking.webp" alt="">
@@ -380,7 +395,7 @@ function focusCamera([x,y],follow=false){
  const blend=follow&&camera.ready&&!calm?.19:1;
  moveCamera(camera.x+(aimX-camera.x)*blend,camera.y+(aimY-camera.y)*blend);
 }
-function standingPoint(){return previousLocation?routeTo(previousLocation).at(-1):routeTo(spektr)[0];}
+function standingPoint(){if(cityReunion)return cityMap.naturalWidth?cityStart:routeTo(spektr)[0];return previousLocation?routeTo(previousLocation).at(-1):routeTo(spektr)[0];}
 function projectMap(x,y){return cityMap.naturalWidth?[x*mapScaleX()-camera.x,y*mapScaleY()-camera.y]:[x,y];}
 function routeTo(location){
  if(location===treeDestination)return cityMap.naturalWidth?cityTreeRoute:[wideRoute[0],[246,355],[261,322]];
@@ -520,7 +535,9 @@ function map(t){
   }
  }
  [x,y]=projectMap(x,y);
- if(sprites){
+ if(cityReunion){
+  drawCityReunion(x,y,t);
+ }else if(sprites){
   const walking=departure!==null&&!calm;
   const frame=sprites[walking?1:0], height=66;
   const width=height*frame.width/frame.height*(landscape.matches?400/490/(mapAspect):1);
@@ -533,6 +550,47 @@ function map(t){
   c.restore();
  }else girl(x,y,t,departure!==null&&!calm);
  for(let i=0;i<65;i++){const motion=calm?0:t;oval((i*71+motion*.011)%400,(i*47+motion*(.015+i%3*.009))%490,1+i%3*.45,1+i%3*.45,'#fff5efa9')}
+}
+function drawCityReunion(x,y,time){
+ const aspect=400/490/mapAspect;
+ const elapsed=Math.max(0,time-reunionJumpAt);
+ const progress=Math.min(1,elapsed/740);
+ const jump=calm?0:Math.sin(progress*Math.PI)*20;
+ const height=66;
+ const frames=[sprites?.[0],friendSprite];
+ const widths=frames.map(frame=>height*(frame?frame.width/frame.height:.65)*aspect);
+ const centres=[x-widths[0]*.44,x+widths[1]*.44];
+ reunionTap.hidden=x<10||x>390||y<66||y>490;
+ reunionTap.style.left=x/4+'%';
+ reunionTap.style.top=y/4.9+'%';
+ reunionTap.style.width=(widths[0]+widths[1])/4+'%';
+ reunionTap.style.height=height/4.9+'%';
+ c.save();
+ c.imageSmoothingQuality='high';
+ line([[x-3*aspect,y-30-jump],[x+3*aspect,y-30-jump]],'#d8a585',3*aspect);
+ for(const [i,frame] of frames.entries()){
+  const cx=centres[i], width=widths[i];
+  if(frame){
+   oval(cx,y+1,12*aspect,3,'#50496665');
+   c.drawImage(frame,cx-width/2,y-height-jump,width,height);
+  }else girl(cx,y-jump,time,false,true);
+ }
+ if(elapsed<1100){
+  c.textAlign='center';
+  for(let i=0;i<8;i++){
+   const age=(elapsed-i*45)/760;
+   if(age<0||age>=1)continue;
+   c.save();
+   c.translate(x+(i-3.5)*(5+age*11)*aspect,y-height-8-(calm?0:age*62));
+   c.scale(aspect,1);
+   c.fillStyle=['#ef9baa','#ffcfac','#ecbadc'][i%3];
+   c.globalAlpha=.65*(1-age);
+   c.font=(15+i%3*3)+'px Georgia';
+   c.fillText('♥',0,0);
+   c.restore();
+  }
+ }
+ c.restore();
 }
 function cup(x,y,color,foam=false){
  oval(x,y+9,21,5,'#573a39');oval(x+14,y-3,8,6,color);oval(x+15,y-3,4,3,'#704542');
@@ -656,6 +714,24 @@ zhenyaHappy.src='zhenya-happy.webp';
 const guideNext=document.querySelector('#guide-next');
 const feedback=document.querySelector('#feedback');
 const finalMessage=document.querySelector('#final-message');
+const finalReturn=document.querySelector('#final-return');
+const reunionTap=document.querySelector('#reunion-tap');
+const nicholas=document.querySelector('#saint-nicholas');
+let cityReunion=false;
+let reunionJumpAt=-Infinity;
+document.addEventListener('keydown',event=>{
+ if(event.key==='Tab')document.documentElement.dataset.keyboard='';
+});
+document.addEventListener('pointerdown',()=>{
+ delete document.documentElement.dataset.keyboard;
+},true);
+finalReturn.addEventListener('click',()=>{
+ finalMessage.hidden=true;
+ endingAt=null;
+ cityReunion=true;
+ showMap();
+});
+bindMapMarker(reunionTap,()=>{reunionJumpAt=performance.now();});
 
 let playing=false, guideAction;
 function syncVisibleHeight(){
@@ -735,6 +811,7 @@ let searchMoved=false;
 function setSearchView(scale,x,y){
  const limit=(offset,size)=>Math.min(0,Math.max(size*(1-scale),offset));
  Object.assign(searchView,{scale,x:limit(x,stage.clientWidth),y:limit(y,stage.clientHeight)});
+ nicholas.toggleAttribute('hidden',!onTerrace||scale<1.85);
  sceneArt.style.transform=scale===1?'':'translate('+searchView.x+'px,'+searchView.y+'px) scale('+scale+')';
 }
 function resetSearchView(){
@@ -831,7 +908,7 @@ function showMap(){
  focusCamera(standingPoint());
  hint.textContent='';
  for(const location of locations){
-  location.marker.hidden=false;
+  location.marker.hidden=cityReunion;
   location.marker.toggleAttribute('data-complete',completed(location));
   location.marker.setAttribute('aria-label',(completed(location)?'Completed: ':'Explore ')+location.name);
   for(const item of location.items)item.button.hidden=true;
@@ -848,6 +925,7 @@ function showTerrace(){
  back.hidden=true;
  guideLine('I hope we get to look at this view together again someday.','I’d love that',()=>{
   guide.close();
+  stage.dataset.searchZoom='';
   back.hidden=false;back.textContent='Return to the city';back.focus();
  });
 }
@@ -861,7 +939,7 @@ let selectedOrnament=null;
 let drag=null;
 function returnToCity(){
  showMap();
- if(!locations.every(completed))return;
+ if(cityReunion||!locations.every(completed))return;
  for(const location of locations)location.marker.hidden=true;
  hint.textContent='';
  guideLine('Well, time to decorate the Christmas tree and get a little present!','Let’s decorate',()=>{
@@ -1072,7 +1150,7 @@ function hangHeart(ornament,branch){
     setTimeout(()=>{
      gift.classList.add('open');
      setTimeout(()=>{
-      gift.hidden=true;finalMessage.hidden=false;finalMessage.focus();
+      gift.hidden=true;finalMessage.hidden=false;finalReturn.focus({preventScroll:true});
      },calm?0:620);
     },calm?0:850);
    },calm?0:2200);
