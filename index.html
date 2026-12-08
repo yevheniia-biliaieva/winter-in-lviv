@@ -100,7 +100,10 @@ footer{color:#f8e5d4}
 #final-message{position:absolute;inset:0;display:grid;place-items:center;margin:0;background:#382135b5;z-index:2;animation:message-appears .65s ease-out both}
 #final-return{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);min-height:40px;border:1px solid #fff3dd72;background:#242233b8;color:#fff2dd;backdrop-filter:blur(12px)}
 #reunion-tap{position:absolute;z-index:1;transform:translate(-50%,-100%);min-width:44px;min-height:44px;padding:0;background:none}
-#saint-nicholas{position:absolute;width:5.2%;top:26%;left:34%;pointer-events:none;animation:sleigh-flight 8s ease-in-out infinite alternate}
+#saint-nicholas{position:absolute;width:5.2%;top:26%;left:34%;padding:0;background:none;animation:sleigh-flight 8s ease-in-out infinite alternate}
+#saint-nicholas img{display:block;width:100%;height:auto;pointer-events:none}
+#saint-nicholas::after{content:"";position:absolute;inset:-5px}
+.sleigh-present{position:absolute;width:var(--size);aspect-ratio:1;border-radius:1px;pointer-events:none;background:linear-gradient(90deg,transparent 40%,#ffe5a5 40% 60%,transparent 60%),linear-gradient(0deg,transparent 43%,#ffe5a5 43% 62%,transparent 62%),var(--wrapping);box-shadow:0 1px 2px #1b193b65}
 @keyframes sleigh-flight{from{transform:translate(0,0) rotate(-5deg)}to{transform:translate(265%,15%) rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){#saint-nicholas{animation:none}}
 #final-message img{width:min(76%,520px);height:auto;filter:drop-shadow(0 0 12px #eb8e988e)}
@@ -158,7 +161,7 @@ footer{color:#f8e5d4}
 </section>
 <main hidden><header><h1 id="title">Winter in Lviv</h1><div class="header-controls"><button id="music-toggle" type="button" aria-label="Background music" aria-pressed="false"><span aria-hidden="true">♫</span></button><strong id="score" role="status"><span class="score-hearts" aria-hidden="true">♡♡♡♡♡</span><span id="heart-count" aria-label="0 of 5 hearts">0/5</span></strong></div></header>
 <div id="stage-shell"><div id="stage" tabindex="-1" aria-label="Game scene"><div id="scene-art"><canvas width="800" height="980" aria-hidden="true"></canvas>
-<img id="saint-nicholas" src="terrace-sleigh.webp" alt="Saint Nicholas flying in a sleigh with presents" hidden></div><canvas id="portrait" width="160" height="160" aria-hidden="true" hidden></canvas><button id="enter" class="marker" type="button" aria-label="Explore Spektr"><span aria-hidden="true"><i></i></span></button><button id="enter-bakery" class="marker" type="button" aria-label="Explore Cheese Bakery 2.0"><span aria-hidden="true"><i></i></span></button><button id="enter-courtyard" class="marker" type="button" aria-label="Explore the Armenian Courtyard"><span aria-hidden="true"><i></i></span></button><button id="enter-marimo" class="marker" type="button" aria-label="Explore Marimo"><span aria-hidden="true"><i></i></span></button><button id="enter-mad" class="marker" type="button" aria-label="Explore MAD BARs HOUSE"><span aria-hidden="true"><i></i></span></button><button id="tree-marker" class="marker" type="button" aria-label="Decorate the Christmas tree" hidden><span aria-hidden="true"><i>🎄</i></span></button><div id="tree-scene" aria-label="Christmas tree" hidden><img id="tree-art" src="christmas-tree.webp" alt="" fetchpriority="low" decoding="async"></div><div id="gift" aria-hidden="true" hidden><span class="gift-box"></span><span class="gift-lid"></span></div><button id="reunion-tap" type="button" aria-label="Jump together" hidden></button><div id="final-message" hidden><img src="final-lettering.webp?v=2" alt="I miss you"><button id="final-return" type="button">Return to the city</button></div></div></div>
+<button id="saint-nicholas" type="button" aria-label="Tap Santa’s sleigh" hidden><img src="terrace-sleigh.webp" alt=""></button></div><canvas id="portrait" width="160" height="160" aria-hidden="true" hidden></canvas><button id="enter" class="marker" type="button" aria-label="Explore Spektr"><span aria-hidden="true"><i></i></span></button><button id="enter-bakery" class="marker" type="button" aria-label="Explore Cheese Bakery 2.0"><span aria-hidden="true"><i></i></span></button><button id="enter-courtyard" class="marker" type="button" aria-label="Explore the Armenian Courtyard"><span aria-hidden="true"><i></i></span></button><button id="enter-marimo" class="marker" type="button" aria-label="Explore Marimo"><span aria-hidden="true"><i></i></span></button><button id="enter-mad" class="marker" type="button" aria-label="Explore MAD BARs HOUSE"><span aria-hidden="true"><i></i></span></button><button id="tree-marker" class="marker" type="button" aria-label="Decorate the Christmas tree" hidden><span aria-hidden="true"><i>🎄</i></span></button><div id="tree-scene" aria-label="Christmas tree" hidden><img id="tree-art" src="christmas-tree.webp" alt="" fetchpriority="low" decoding="async"></div><div id="gift" aria-hidden="true" hidden><span class="gift-box"></span><span class="gift-lid"></span></div><button id="reunion-tap" type="button" aria-label="Jump together" hidden></button><div id="final-message" hidden><img src="final-lettering.webp?v=2" alt="I miss you"><button id="final-return" type="button">Return to the city</button></div></div></div>
 <footer><p id="hint" aria-live="polite">Tap the magnifying glass to visit Spektr.</p><ul id="list" aria-label="Items to find" hidden></ul><div id="tree-tray" role="group" aria-label="Hearts to hang" hidden></div><button id="back" hidden>Back to the square</button><span id="feedback" role="status"></span></footer></main>
 <dialog id="guide" aria-label="Dialogue" aria-describedby="guide-copy">
  <img id="guide-face" src="zhenya-talking.webp" alt="">
@@ -798,10 +801,44 @@ const searchView={scale:1,x:0,y:0};
 let searchGesture=null;
 let searchMoved=false;
 
+nicholas.addEventListener('click',()=>{
+ if(nicholas.hidden||sceneArt.querySelector('.sleigh-present'))return;
+ const sleigh=nicholas.getBoundingClientRect();
+ const scene=sceneArt.getBoundingClientRect();
+ const x=(sleigh.left+sleigh.width*.24-scene.left)/searchView.scale;
+ const y=(sleigh.top+sleigh.height*.46-scene.top)/searchView.scale;
+ const colors=['#bb4555','#42867a','#6565a9','#dd9150','#b45488'];
+ for(const [i,color] of colors.entries()){
+  const present=document.createElement('span');
+  present.className='sleigh-present';
+  present.style.left=(x+(i-2)*2)+'px';
+  present.style.top=(y+(calm?i*3:0))+'px';
+  present.style.setProperty('--size',(5+i%3)+'px');
+  present.style.setProperty('--wrapping',color);
+  sceneArt.append(present);
+  const drift=(i-2)*12-6;
+  const animation=present.animate(calm?[
+   {opacity:1},{opacity:1,offset:.65},{opacity:0}
+  ]:[
+   {transform:'translate(0,0) rotate(0)',opacity:1},
+   {transform:'translate('+drift*.35+'px, 10px) rotate('+(i-2)*20+'deg)',opacity:1,offset:.45},
+   {transform:'translate('+drift+'px, '+(44+i*6)+'px) rotate('+(i-2)*65+'deg)',opacity:0}
+  ],{duration:850+i*85,delay:calm?0:i*45,easing:'ease-in',fill:'backwards'});
+  animation.finished.catch(()=>{}).finally(()=>present.remove());
+ }
+});
+
 function setSearchView(scale,x,y){
  const limit=(offset,size)=>Math.min(0,Math.max(size*(1-scale),offset));
  Object.assign(searchView,{scale,x:limit(x,stage.clientWidth),y:limit(y,stage.clientHeight)});
- nicholas.toggleAttribute('hidden',!onTerrace||scale<1.85);
+ const hideSleigh=!onTerrace||scale<1.85;
+ if(hideSleigh&&!nicholas.hidden){
+  for(const present of sceneArt.querySelectorAll('.sleigh-present')){
+   present.getAnimations().forEach(animation=>animation.cancel());
+   present.remove();
+  }
+ }
+ nicholas.hidden=hideSleigh;
  sceneArt.style.transform=scale===1?'':'translate('+searchView.x+'px,'+searchView.y+'px) scale('+scale+')';
 }
 function resetSearchView(){
@@ -880,11 +917,11 @@ async function openCafe(){
  const copy=active===mad
   ?"Let’s find two cocktails, the vape, and a Christmas goat mask."
   :active===marimo
-  ?"Remember looking for pizza? Find three slices with different toppings around the room."
+  ?"I could go for pizza. Think you can spot three slices with different toppings?"
   :active===courtyard
   ?"Look closely at the walls. Four little mosaics are hiding in the courtyard, each wearing a different mask."
   :active===bakery
-  ?"Remember those window seats? There are four things to find here, including a ring that was almost lost."
+  ?"Oh, I love those window seats. Let’s look around for four things. Keep an eye out for that ring we nearly lost!"
   :"Let’s get a coffee while we’re here. I’ve missed this place.";
  guideLine(copy,'Start searching',beginSearch);
 }
