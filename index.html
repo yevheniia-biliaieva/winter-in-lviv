@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Winter in Lviv</title>
+<link rel="preload" href="christmas-tree.webp" as="image" fetchpriority="low">
+<style>
+
+:root{color-scheme:dark}
+body{background:radial-gradient(ellipse at 50% 30%,#58445c 0%,#27243b 57%,#161925 100%)!important}
+main{border:1px solid #edcda542;box-shadow:0 22px 65px #14101a99;background:linear-gradient(155deg,#40354e,#262336 65%)!important}
+h1{letter-spacing:-.025em;text-shadow:0 2px 8px #10091480}
+.header-controls{display:flex;align-items:center;gap:8px}
+#music-toggle{display:grid;place-items:center;width:44px;min-height:32px;padding:2px 6px;background:#59415b;color:#ffdfaa;border:1px solid #edcda54a;font-size:21px;line-height:1}
+#music-toggle[aria-pressed=false]{color:#ecdfdc}
+#music-toggle[aria-pressed=false] span{text-decoration:line-through}
+#score{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;background:#6c4357;border:1px solid #f1b8b04a;border-radius:999px}
+.score-hearts{display:inline-flex;gap:2px;line-height:1}.score-hearts .empty{color:#ecd2da}
+#stage[data-pan]{touch-action:none;cursor:grab}
+#stage[data-dragging]{cursor:grabbing}
+#stage{outline:1px solid #e8c8aa5c;box-shadow:0 4px 20px #130c1888}
+.marker{position:absolute;left:77%;top:58%;transform:translate(-50%,-50%);width:44px;height:44px;padding:0;display:grid;place-items:center;background:transparent}
+.marker:disabled span{visibility:hidden}
+.marker span{width:30px;height:30px;border-radius:50%;background:#fff0d7;border:1px solid #e6be91;box-shadow:0 2px 8px #30212e80;display:grid;place-items:center}
+.marker i{width:11px;height:11px;border:2px solid #6b4251;border-radius:50%;position:relative;transform:translate(-1px,-1px)}
+.marker i::after{content:"";position:absolute;top:7px;left:7px;width:6px;height:2px;background:#6b4251;transform:rotate(45deg);transform-origin:left;border-radius:2px}
+
+footer{color:#f8e5d4}
+
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#171c2c;color:#fff4df;font:16px system-ui}main{width:min(100%,460px);background:#242a3c;padding:16px;border-radius:24px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px 12px}h1{font:600 28px Georgia;margin:0}#score{white-space:nowrap;color:#ffc2bb}#stage{position:relative;overflow:hidden;border-radius:16px;aspect-ratio:400/490}canvas{width:100%;height:100%;display:block}button{font:inherit;cursor:pointer;touch-action:manipulation;color:#322431;background:#ffdfaa;border:0;border-radius:12px;padding:10px 14px}button:focus-visible{outline:3px solid #80dcff;outline-offset:-3px}.target{position:absolute;transform:translate(-50%,-50%);padding:0;min-width:44px;min-height:44px;background:transparent}#portrait{position:absolute;right:10px;top:10px;width:clamp(56px,18%,82px);height:auto;aspect-ratio:1;border:2px solid #ffdfaa;border-radius:50%;background:#fff0d8;pointer-events:none;box-shadow:0 3px 12px #30212e66}footer{padding:12px 4px 0}p{margin:0 0 8px}ul{margin:10px 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:14px}dialog{border:0;border-radius:20px;color:#3f2936;background:#fff2da;text-align:center;padding:26px;max-width:90vw}dialog::backdrop{background:#151827aa}[hidden]{display:none!important}
+#rotate{padding:24px;text-align:center}
+#rotate p{margin:12px 0 0;color:#e6cbba}
+.phone{display:inline-grid;place-items:center;border:2px solid #ecc8a1;border-radius:9px;width:48px;height:34px;font-size:20px;color:#ffdfaa}
+#splash{width:min(100%,calc((100svh - 22px) * 16 / 9),1120px);aspect-ratio:16/9;display:grid;place-items:end center;border:1px solid #e8c8aa5c;border-radius:16px;overflow:hidden;background:linear-gradient(0deg,#211827da,transparent 70%),var(--splash-art,#4b415a) center/cover}
+#splash-actions{text-align:center;padding:clamp(10px,4vh,32px)}
+#splash h1{font-size:clamp(30px,9vh,58px);margin-bottom:8px}
+#splash button{min-width:105px}
+#guide{width:min(88vw,520px);text-align:left;display:grid;grid-template-columns:clamp(56px,16vw,94px) 1fr;gap:14px;align-items:center}
+#guide:not([open]){display:none}
+#guide-face{width:100%;aspect-ratio:1;border-radius:50%;background:#f1ddbb}
+#guide-copy{line-height:1.45;margin:0}
+
+#guide-heart{display:inline-block;margin-top:5px;font-size:27px;line-height:1;color:#a9415c}
+#guide-heart.given{animation:give-heart 440ms ease-out both}
+@keyframes give-heart{0%{opacity:0;transform:translate(-18px,8px) scale(.45)}65%{transform:translate(2px,-3px) scale(1.15)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#guide-heart.given{animation:none}}
+#guide-actions{grid-column:2;justify-self:end}
+#guide-next{min-width:44px;min-height:44px}
+#list{display:flex;justify-content:center;gap:clamp(8px,2vw,18px);margin:0}
+#list li{position:relative;display:grid;place-items:center;width:clamp(44px,13vh,62px);height:clamp(36px,12vh,58px);border:1px solid #edcda547;border-radius:9px;background:#44364b}
+#list img{position:absolute;inset:0;margin:auto;display:block;width:76%;height:72%;object-fit:contain;filter:drop-shadow(0 2px 2px #1d1423aa)}
+#list li.done img{opacity:.6}
+#list .check{display:none;position:absolute;right:2px;top:0;color:#e2f2d7;font-size:13px;line-height:1}
+#list li.done .check{display:block}
+.find-flight{position:fixed;pointer-events:none;z-index:5;object-fit:contain;filter:drop-shadow(0 0 8px #ffd78a)}
+#tree-marker i{width:auto;height:auto;border:0;transform:none;font:19px/1 system-ui}
+#tree-marker i::after{display:none}
+#tree-scene{position:absolute;inset:0;background:#455969}
+#tree-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#tree-tray{display:flex;gap:9px;justify-content:center;grid-column:1/-1}
+.tree-heart{touch-action:none;width:clamp(36px,12vh,51px);height:clamp(34px,11vh,47px);padding:0;border:1px solid #edcda56b;background:#48344b;color:var(--heart);font:27px/1 Georgia}
+.tree-heart img,.tree-branch img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.tree-heart img{padding:4px}
+.tree-heart[aria-pressed=true]{outline:2px solid #ffdfaa}
+.tree-heart:disabled{opacity:.25}
+.tree-branch{position:absolute;transform:translate(-50%,-50%);border:1px dashed #fff0cb8c;background:#1b342a78;color:#fff0cb;border-radius:50%;padding:0;width:29px;height:29px;line-height:1;font-size:19px}
+.tree-branch.hung{border:0;background:transparent;opacity:1;animation:ornament-swing 500ms ease-out;width:35px;height:38px}
+.tree-ornament{position:absolute;transform:translate(-50%,-50%);width:clamp(7px,2.9vh,14px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff9d0,var(--bauble) 35%,#5d2b48 145%);border:1px solid #f9db9a70;box-shadow:0 2px 4px #21180f9c;pointer-events:none}
+.tree-ornament::before{content:"";position:absolute;bottom:100%;left:33%;width:35%;height:3px;background:#ddad66;border-radius:1px}
+.tree-light{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffedae;box-shadow:0 0 8px 2px #ffce66b0;pointer-events:none;animation:tree-twinkle 2.6s ease-in-out infinite alternate;animation-delay:var(--delay)}
+@keyframes tree-twinkle{from{opacity:.55}to{opacity:1}}
+@keyframes ornament-swing{0%{transform:translate(-50%,-80%) rotate(-24deg)}55%{transform:translate(-50%,-46%) rotate(12deg)}100%{transform:translate(-50%,-50%) rotate(0)}}
+.drag-heart{position:fixed;width:38px;height:42px;object-fit:contain;z-index:8;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 0 8px #fff5d0)}
+#gift{position:absolute;left:50%;top:59%;width:84px;height:68px;transform:translate(-50%,-50%);perspective:300px;pointer-events:none;z-index:1;animation:gift-appear .55s ease-out both}
+.gift-box,.gift-lid{position:absolute;border:2px solid #723a50;background:linear-gradient(90deg,#b44d6a 40%,#ffd290 40% 59%,#b44d6a 59%);box-shadow:0 5px 12px #3922387d;border-radius:5px}
+.gift-box{inset:19px 4px 0}
+.gift-lid{inset:13px 0 auto;height:18px;transform-origin:85% 80%}
+.gift-lid::before,.gift-lid::after{content:"";position:absolute;bottom:14px;width:23px;height:12px;border:3px solid #ffd290;border-radius:90% 70% 40% 65%;left:17px;transform:rotate(18deg)}
+.gift-lid::after{left:36px;transform:scaleX(-1) rotate(18deg)}
+#gift.open .gift-lid{animation:gift-lid .72s ease-out both}
+#gift.open .gift-box{animation:gift-box .75s ease-out both}
+@keyframes gift-appear{0%{opacity:0;transform:translate(-50%,-100%) scale(.3)}80%{transform:translate(-50%,-44%) scale(1.04)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes gift-lid{70%{opacity:1}100%{transform:translate(35px,-66px) rotate(36deg);opacity:0}}
+@keyframes gift-box{35%{box-shadow:0 -20px 46px 20px #ffd593}100%{opacity:0;transform:scale(.82)}}
+#final-message{position:absolute;inset:0;display:grid;place-items:center;margin:0;background:#382135b5;z-index:2;animation:message-appears .65s ease-out both}
+#final-message img{width:min(76%,520px);height:auto;filter:drop-shadow(0 0 12px #eb8e988e)}
+@keyframes message-appears{from{opacity:0;letter-spacing:.06em}to{opacity:1;letter-spacing:normal}}
+@media(prefers-reduced-motion:reduce){#final-message,#gift,#gift.open .gift-lid,#gift.open .gift-box,.tree-branch.hung,.tree-light{animation:none}}
+#feedback{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (orientation: portrait){
+ #splash,main,dialog[open],.find-flight,.drag-heart{display:none!important}
+ dialog::backdrop{display:none}
+}
+@media (orientation: landscape){
+ #rotate{display:none}
+ body{padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+ main{display:grid;grid-template-columns:1fr;gap:5px;width:min(100%,calc((100svh - 62px) * 1.778 + 16px),1120px);padding:7px;border-radius:14px}
+ main.searching{width:min(100%,calc((100svh - 112px) * 1.778 + 16px),1120px)}
+ #stage{aspect-ratio:16/9;border-radius:9px}
+ header{padding:0 2px 2px}
+ h1{font-size:clamp(18px,5vh,26px)}
+ #score{font-size:13px;padding:2px 8px}
+ footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;padding:0 2px;font-size:clamp(11px,3.7vh,15px)}
+ footer p{margin:0}
+ #back{padding:6px 8px}
+ #portrait{width:clamp(39px,13%,70px);top:7px;right:7px}
+ dialog{max-height:92svh;overflow:auto;padding:14px 22px}
+ dialog h2{margin:4px 0 10px}
+}
+</style>
+<section id="rotate" aria-label="Rotate your phone">
+ <span class="phone" aria-hidden="true">↻</span>
+ <h1>Turn your phone sideways</h1>
+ <p>Winter in Lviv is played in landscape.</p>
+</section>
+<section id="splash" hidden>
+ <div id="splash-actions"><h1>Winter in Lviv</h1><button id="play" type="button">Play</button></div>
+</section>
+<main hidden><header><h1 id="title">Winter in Lviv</h1><div class="header-controls"><button id="music-toggle" type="button" aria-label="Background music" aria-pressed="false"><span aria-hidden="true">♫</span></button><strong id="score" role="status"><span class="score-hearts" aria-hidden="true">♡♡♡♡♡</span><span id="heart-count" aria-label="0 of 5 hearts">0/5</span></strong></div></header>
+<div id="stage" tabindex="-1" aria-label="Game scene"><canvas width="800" height="980" aria-hidden="true"></canvas><canvas id="portrait" width="160" height="160" aria-hidden="true" hidden></canvas><button id="enter" class="marker" type="button" aria-label="Explore Spektr"><span aria-hidden="true"><i></i></span></button><button id="enter-bakery" class="marker" type="button" aria-label="Explore Cheese Bakery 2.0"><span aria-hidden="true"><i></i></span></button><button id="enter-courtyard" class="marker" type="button" aria-label="Explore the Armenian Courtyard"><span aria-hidden="true"><i></i></span></button><button id="enter-marimo" class="marker" type="button" aria-label="Explore Marimo"><span aria-hidden="true"><i></i></span></button><button id="enter-mad" class="marker" type="button" aria-label="Explore MAD BARs HOUSE"><span aria-hidden="true"><i></i></span></button><button id="tree-marker" class="marker" type="button" aria-label="Decorate the Christmas tree" hidden><span aria-hidden="true"><i>🎄</i></span></button><div id="tree-scene" aria-label="Christmas tree" hidden><img id="tree-art" src="christmas-tree.webp" alt="" fetchpriority="low" decoding="async"></div><div id="gift" aria-hidden="true" hidden><span class="gift-box"></span><span class="gift-lid"></span></div><p id="final-message" tabindex="-1" hidden><img src="final-lettering.webp" alt="I miss you too."></p></div>
+<footer><p id="hint" aria-live="polite">Tap the magnifying glass to visit Spektr.</p><ul id="list" aria-label="Items to find" hidden></ul><div id="tree-tray" role="group" aria-label="Hearts to hang" hidden></div><button id="back" hidden>Back to the square</button><span id="feedback" role="status"></span></footer></main>
+<dialog id="guide" aria-label="Dialogue" aria-describedby="guide-copy">
+ <img id="guide-face" src="zhenya-talking.webp" alt="">
+ <div><p id="guide-copy"></p><span id="guide-heart" class="given" aria-hidden="true" hidden>♥</span></div>
+ <div id="guide-actions"><button id="guide-next" type="button"></button></div>
+</dialog>
+<script>
+const stage=document.querySelector('#stage'), canvas=stage.querySelector('canvas'), c=canvas.getContext('2d');
+const enter=document.querySelector('#enter'), bakeryMarker=document.querySelector('#enter-bakery'), courtyardMarker=document.querySelector('#enter-courtyard'), marimoMarker=document.querySelector('#enter-marimo'), madMarker=document.querySelector('#enter-mad'), back=document.querySelector('#back'), list=document.querySelector('#list');
+const title=document.querySelector('#title'), hint=document.querySelector('#hint');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const portrait=document.querySelector('#portrait');
+let happyUntil=0;
+let concept=null;
+let sprites=null;
+function crop(source,x,y,w,h){
+ const frame=document.createElement('canvas');
+ frame.width=w;frame.height=h;
+ const ctx=frame.getContext('2d');
+ ctx.drawImage(source,x*source.width/2048,y*source.height/1152,w*source.width/2048,h*source.height/1152,0,0,w,h);
+ return frame;
+}
+function sprite(source,x,y,w,h){
+ const frame=crop(source,x,y,w,h), ctx=frame.getContext('2d');
+ const pixels=ctx.getImageData(0,0,w,h), data=pixels.data;
+ const queue=[0,w-1,(h-1)*w,h*w-1], seen=new Uint8Array(w*h);
+ for(let i=0;i<queue.length;i++){
+  const n=queue[i], k=n*4;
+  if(seen[n])continue;
+  seen[n]=1;
+  if(data[k]<226||data[k+1]<217||data[k+2]<188)continue;
+  data[k+3]=0;
+  if(n%w>0)queue.push(n-1);
+  if(n%w<w-1)queue.push(n+1);
+  if(n>=w)queue.push(n-w);
+  if(n<w*(h-1))queue.push(n+w);
+ }
+ ctx.putImageData(pixels,0,0);
+ return frame;
+}
+const characterSheet=new Image();
+characterSheet.onload=()=>{
+ concept=characterSheet;
+ sprites=[sprite(concept,804,215,414,602),sprite(concept,1278,215,259,602)];
+ portraitHappy=undefined;
+};
+fetch('character-concept.webp').then(response=>{
+ if(response.ok)characterSheet.src=response.url;
+}).catch(()=>{});
+let inside=false, departure=null, previousLocation=null, active=null, onTerrace=false, endingAt=null;
+const locations=[
+ {name:'Spektr',marker:enter,items:[
+  {key:'cup',name:'Blue cup',x:89,y:197,wide:[117,153],portrait:[135,165]},
+  {key:'pie',name:'Cherry pie',x:86,y:325,wide:[88,349],portrait:[73,289]},
+  {key:'cappuccino',name:'Cappuccino with a heart',x:325,y:364,wide:[361,323],portrait:[317,341]},
+  {key:'sticker',name:'Jesus sticker',x:157,y:258,wide:[166,261],portrait:[153,260]}
+ ]},
+ {name:'Cheese Bakery 2.0',marker:bakeryMarker,items:[
+  {key:'tomato-soup',name:'Tomato soup with stracciatella',wide:[153,405]},
+  {key:'cream-soup',name:'Pumpkin soup',wide:[236,405]},
+  {key:'ring',name:'Silver ring',wide:[317,334]},
+  {key:'postcard',name:'Postcard',wide:[45,347]}
+ ]},
+ {name:'Armenian Courtyard',marker:courtyardMarker,items:[
+  {key:'mosaic-red',name:'Red-masked mosaic',wide:[60,229],size:16,tilt:-.08},
+  {key:'mosaic-orange',name:'Orange-masked mosaic',wide:[171,350],size:15,tilt:.04},
+  {key:'mosaic-blue',name:'Blue-masked mosaic',wide:[244,350],size:15,tilt:-.06},
+  {key:'mosaic-purple',name:'Purple-masked mosaic',wide:[366,283],size:16,tilt:.05}
+ ]},
+ {name:'Marimo',marker:marimoMarker,items:[
+  {key:'margherita',name:'Margherita slice',wide:[60,397]},
+  {key:'pepperoni',name:'Pepperoni slice',wide:[205,300]},
+  {key:'mushroom-pizza',name:'Mushroom pizza slice',wide:[312,376]}
+ ]},
+ {name:'MAD BARs HOUSE',marker:madMarker,items:[
+  {key:'carved-cocktail',name:'Cocktail in a carved wooden cup',wide:[45,260]},
+  {key:'misty-cocktail',name:'Misty cocktail',wide:[310,383]},
+  {key:'lost-vape',name:'Lost vape',wide:[240,270]},
+  {key:'goat-mask',name:'Christmas goat mask',wide:[277,171]}
+ ]}
+];
+const [spektr,bakery,courtyard,marimo,mad]=locations;
+const foundCount=location=>location.items.filter(item=>item.found).length;
+const completed=location=>foundCount(location)===location.items.length;
+const heartPalette=['#ff8b99','#ffb66c','#8ccb8e','#80c6f5','#d9a9fa'];
+const rewardPalette=['#bb3e55','#b65317','#377749','#276fa4','#834aa7'];
+function updateHearts(){
+ const count=locations.filter(completed).length;
+ const icons=document.querySelector('.score-hearts');
+ icons.replaceChildren(...heartPalette.map((color,index)=>{
+  const heart=document.createElement('span');
+  const collected=index<locations.length&&completed(locations[index]);
+  heart.textContent=collected?'♥':'♡';
+  if(collected)heart.style.color=color;
+  else heart.classList.add('empty');
+  return heart;
+ }));
+ const label=document.querySelector('#heart-count');
+ label.textContent=count+'/5';
+ label.setAttribute('aria-label',count+' of 5 hearts');
+ return count;
+}
+
+function box(x,y,w,h,color,r=0){c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+function oval(x,y,rx,ry,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill()}
+function shape(points,color){c.fillStyle=color;c.beginPath();points.forEach(([x,y])=>c.lineTo(x,y));c.closePath();c.fill()}
+function line(points,color,width){c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.beginPath();points.forEach(([x,y])=>c.lineTo(x,y));c.stroke()}
+function label(value,x,y,size,color){c.fillStyle=color;c.font='bold '+size+'px Georgia';c.textAlign='center';c.fillText(value,x,y)}
+function wash(x,y,r,color){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');box(0,0,400,490,g)}
+function house(x,y,w,h,color,cafe=false){
+ box(x+5,y+11,w,h,'#444963',4);box(x,y,w,h,color,3);
+ shape([[x-6,y+4],[x+w/2,y-32],[x+w+6,y+4]],'#62677d');
+ shape([[x-7,y+1],[x+w/2,y-34],[x+w+7,y+1],[x+w-8,y-1],[x+w/2,y-24],[x+6,y+4]],'#f5e9eb');
+ for(let dx=9;dx<w-11;dx+=20){box(x+dx,y+14,13,19,'#733b49',3);box(x+dx+2,y+16,9,15,'#ffd591',2);line([[x+dx+6,y+17],[x+dx+6,y+30]],'#a56c5b',1)}
+ box(x+w/2-9,y+h-24,18,24,cafe?'#8b2946':'#605368',5);
+ if(cafe){box(x+w/2-5,y+h-21,10,12,'#f6ba77',2);box(x+11,y+h-35,w-22,11,'#e8aa68',2);label('SPEKTR',x+w/2,y+h-27,8,'#562638')}
+}
+function sceneImage(name){
+ const background=new Image();
+ background.src=name;
+ return background;
+}
+const cityMap=sceneImage('lviv-city-scroll.webp');
+const mapArt=sceneImage('rynok.webp'), cafeArt=sceneImage('spektr.webp');
+const wideMap=sceneImage('rynok-wide.webp'), wideCafe=sceneImage('spektr-wide.webp'), bakeryArt=sceneImage('cheese-bakery.webp'), courtyardArt=sceneImage('armenian-courtyard.webp'), marimoArt=sceneImage('marimo.webp'), madArt=sceneImage('mad-bar.webp'), terraceArt=sceneImage('mad-terrace.webp');
+let friendSprite;
+const friendImage=sceneImage('reunion-friend.webp');
+friendImage.addEventListener('load',()=>{
+ const normalized=document.createElement('canvas');
+ normalized.width=2048;normalized.height=1152;
+ normalized.getContext('2d').drawImage(friendImage,0,0,414,602);
+ friendSprite=sprite(normalized,0,0,414,602);
+});
+const landscape=matchMedia('(orientation: landscape)');
+const isWideMap=()=>landscape.matches&&wideMap.naturalWidth;
+const isWideCafe=()=>landscape.matches&&wideCafe.naturalWidth;
+const draftRoute=[[196,354],[223,382],[278,381],[311,342],[311,310]];
+const illustratedRoute=[[175,369],[205,387],[257,395],[305,391],[345,369]];
+const wideRoute=[[210,347],[243,338],[272,319],[288,277],[293,220]];
+const bakeryRoute=[[210,347],[175,367],[150,352],[138,326],[125,350],[97,386],[62,408]];
+const courtyardRoute=[[210,347],[243,338],[272,319],[288,277],[272,238],[250,208],[231,179],[220,150]];
+const marimoRoute=[[210,347],[175,367],[150,352],[138,326],[139,289],[143,249],[153,213],[166,181]];
+const madRoute=[[210,347],[175,367],[150,352],[138,326],[135,292],[132,263]];
+const cityPoint=(x,y)=>[x*400/640,y*490/720];
+const cityStart=cityPoint(340,505);
+const cityTree=cityPoint(417,498);
+const treeDestination={name:'the Christmas tree'};
+const treeFeet=cityPoint(397,518);
+const cityTreeRoute=[cityStart,cityPoint(330,526),treeFeet];
+function cityStop(pin,waypoints){
+ return {pin:cityPoint(...pin),route:[cityStart,...waypoints.map(point=>cityPoint(...point))]};
+}
+const cityStops=new Map([
+ [spektr,cityStop([419,40],[[469,500],[487,443],[478,361],[473,291],[451,218],[429,179],[428,124],[442,74],[421,62]])],
+ [marimo,cityStop([184,189],[[208,497],[181,461],[183,387],[181,309],[125,258],[126,207],[181,205]])],
+ [courtyard,cityStop([259,181],[[208,497],[181,461],[183,387],[181,309],[125,258],[126,207],[200,204],[260,199]])],
+ [mad,cityStop([103,408],[[213,500],[179,467],[173,422],[137,419],[105,420]])],
+ [bakery,cityStop([304,589],[[330,526],[325,555],[305,573]])]
+]);
+const cityJunctions=[
+ [[208,497],[262,513],[330,526],[400,525],[469,500]],
+ [[181,461],[173,422]],
+ [[260,199],[320,203],[387,205],[429,179]]
+].map(path=>path.map(point=>cityPoint(...point)));
+function routeBetween(from,to){
+ const outbound=routeTo(to);
+ if(!from)return outbound;
+ const inbound=routeTo(from);
+ if(!cityMap.naturalWidth)return [...inbound.slice(1).reverse(),...outbound];
+ const graph=new Map();
+ const home=cityStart.join(',');
+ for(const path of [...[...cityStops.values()].map(stop=>stop.route),cityTreeRoute,...cityJunctions]){
+  for(let i=1;i<path.length;i++){
+   const a=path[i-1].join(','), b=path[i].join(',');
+   if(a===home||b===home)continue;
+   if(!graph.has(a))graph.set(a,new Map());
+   if(!graph.has(b))graph.set(b,new Map());
+   const distance=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);
+   graph.get(a).set(b,distance);graph.get(b).set(a,distance);
+  }
+ }
+ const start=inbound.at(-1).join(','), goal=outbound.at(-1).join(',');
+ const distances=new Map([[start,0]]), previous=new Map();
+ const pending=new Set(graph.keys());
+ while(pending.size){
+  let nearest=null, best=Infinity;
+  for(const node of pending){
+   const distance=distances.get(node)??Infinity;
+   if(distance<best){best=distance;nearest=node;}
+  }
+  if(nearest===null)break;
+  if(nearest===goal){
+   const route=[];
+   for(let node=goal;node;node=previous.get(node))route.unshift(node.split(',').map(Number));
+   return route;
+  }
+  pending.delete(nearest);
+  for(const [neighbor,length] of graph.get(nearest)){
+   const distance=best+length;
+   if(distance<(distances.get(neighbor)??Infinity)){
+    distances.set(neighbor,distance);previous.set(neighbor,nearest);
+   }
+  }
+ }
+ return [...inbound.slice(1).reverse(),...outbound];
+}
+const camera={x:0,y:0,ready:false};
+const mapScaleX=1.12;
+function mapScaleY(){return mapScaleX*(cityMap.naturalHeight/cityMap.naturalWidth)*16/9;}
+function moveCamera(x,y){
+ camera.x=Math.max(0,Math.min(400*mapScaleX-400,x));
+ camera.y=Math.max(0,Math.min(490*mapScaleY()-490,y));
+ camera.ready=true;
+}
+function focusCamera([x,y],follow=false){
+ if(!cityMap.naturalWidth)return;
+ const aimX=x*mapScaleX-200, aimY=y*mapScaleY()-264;
+ const blend=follow&&camera.ready&&!calm?.19:1;
+ moveCamera(camera.x+(aimX-camera.x)*blend,camera.y+(aimY-camera.y)*blend);
+}
+function standingPoint(){return previousLocation?routeTo(previousLocation).at(-1):routeTo(spektr)[0];}
+function projectMap(x,y){return cityMap.naturalWidth?[x*mapScaleX-camera.x,y*mapScaleY()-camera.y]:[x,y];}
+function routeTo(location){
+ if(location===treeDestination)return cityMap.naturalWidth?cityTreeRoute:[wideRoute[0],[246,355],[261,322]];
+ if(cityMap.naturalWidth)return cityStops.get(location).route;
+ if(location===mad)return madRoute;
+ if(location===marimo)return marimoRoute;
+ if(location===courtyard)return courtyardRoute;
+ if(location===bakery)return bakeryRoute;
+ return isWideMap()?wideRoute:mapArt.naturalWidth?illustratedRoute:draftRoute;
+}
+function updateMarker(){
+ const stageHeight=stage.clientHeight;
+ const standingAt=standingPoint();
+ const [standingX,standingY]=projectMap(...standingAt);
+ const stageWidth=stage.clientWidth;
+ const spektrPin=isWideMap()?[73,37]:mapArt.naturalWidth?[86,64]:[77,58];
+ const pins=cityMap.naturalWidth?[...cityStops].map(([location,{pin}])=>{
+  const [x,y]=projectMap(...pin);
+  return [location,[x/4,y/4.9]];
+ }):[[spektr,spektrPin],[bakery,[16,74]],[courtyard,[54,26]],[marimo,[41.5,32]],[mad,[32,49]]];
+ for(const [location,[left,baseTop]] of pins){
+  let top=baseTop;
+  if(stageHeight&&Math.abs(left-standingX/4)*stageWidth/100<32){
+   const minGap=22/stageHeight*100;
+   const head=standingY/4.9-66/4.9;
+   if(top>head-minGap&&top<standingY/4.9+minGap)top=Math.max(minGap,head-minGap);
+  }
+  location.marker.style.left=left+'%';
+  location.marker.style.top=top+'%';
+  const visible=left>2&&left<98&&top>3&&top<97;
+  location.marker.style.visibility=visible?'':'hidden';
+ }
+ if(cityMap.naturalWidth){
+  const [x,y]=projectMap(...cityTree);
+  treeMarker.style.left=x/4+'%';treeMarker.style.top=y/4.9+'%';
+  treeMarker.style.visibility=x>=10&&x<=390&&y>=15&&y<=475?'':'hidden';
+ }
+}
+new ResizeObserver(updateMarker).observe(stage);
+for(const background of [mapArt,wideMap])background.addEventListener('load',updateMarker);
+cityMap.addEventListener('load',()=>{
+ focusCamera(standingPoint());
+ updateMarker();
+});
+landscape.addEventListener('change',updateMarker);
+function girl(x,y,step,walking,happy=false){
+ c.save();c.translate(x,y);oval(0,2,19,5,'#50496665');
+ const stride=walking?Math.sin(step/57)*4:0;
+ box(-10,-17,8,17+stride,'#37313a',4);box(2,-17,8,17-stride,'#37313a',4);
+ box(-12,-6+stride,11,6,'#302a2e',3);box(1,-6-stride,11,6,'#302a2e',3);
+ c.translate(0,walking?-Math.abs(stride)*.45:0);
+ oval(0,-42,19,20,'#996040');[-15,-11,10,15].forEach((dx,i)=>oval(dx,-35+i%2*3,6,13,'#b67a49'));
+ box(-15,-32,30,19,'#36343a',7);box(-18,-30,9,13,'#424047',4);box(9,-30,9,13,'#424047',4);
+ line([[-9,-31],[10,-16]],'#6a6264',2);box(7,-19,12,9,'#29282e',3);
+ oval(0,-43,13,13,'#ffd0ac');
+ if(happy){
+ for(const x of [-5,5])line([[x-2,-42],[x,-44],[x+2,-42]],'#56404a',1);
+ oval(0,-37,3.5,2.5,'#9f574f');oval(0,-36,2,1,'#ef9a92');
+ }else{
+ oval(-5,-42,2,3,'#427284');oval(5,-42,2,3,'#427284');
+ line([[-3,-37],[0,-36],[3,-37]],'#9f574f',1);
+ }
+ oval(-9,-38,2.5,1.3,'#e99b95');oval(9,-38,2.5,1.3,'#e99b95');oval(0,-33,1,1,'#645c68');
+ shape([[-17,-46],[-13,-57],[-3,-61],[0,-55],[7,-60],[16,-51],[17,-42],[9,-51],[0,-54],[-8,-50],[-15,-41]],'#d9a26a');
+ c.restore();
+}
+function map(t){
+ let [x,y]=standingPoint();
+ let facing=1;
+ if(departure){
+ const {route,time,target,onArrival}=departure;
+ const progress=Math.min(1,(t-time)/(calm?1:2200))*(route.length-1);
+ const segment=Math.min(Math.floor(progress),route.length-2), fraction=progress-segment;
+ const [a,b]=route[segment], [d,e]=route[segment+1];x=a+(d-a)*fraction;y=b+(e-b)*fraction;facing=d<a?-1:1;
+ focusCamera([x,y],true);
+ if(progress>=route.length-1){
+  departure=null;
+  previousLocation=target;
+  onArrival();
+  if(inside){cafe();return;}
+ }
+ }
+ if(cityMap.naturalWidth){
+  if(!camera.ready)focusCamera([x,y]);
+  c.drawImage(cityMap,-camera.x,-camera.y,400*mapScaleX,490*mapScaleY());
+ }else if(isWideMap())c.drawImage(wideMap,0,0,400,490);
+ else if(mapArt.naturalWidth)c.drawImage(mapArt,0,0,400,490);
+ else{
+ const sky=c.createLinearGradient(0,0,0,490);sky.addColorStop(0,'#2c324f');sky.addColorStop(.4,'#6c6888');sky.addColorStop(1,'#cfc4d9');box(0,0,400,490,sky);
+ for(let i=0;i<38;i++)oval((i*67)%400,(i*43)%125,1,1,'#ffe5be');
+ oval(324,52,20,20,'#ffe7bb');oval(332,46,18,18,'#464661');
+ shape([[0,170],[168,129],[400,152],[400,490],[0,490]],'#dfd6e2');
+ shape([[0,219],[151,165],[278,185],[400,229],[400,285],[275,248],[155,229],[0,296]],'#b4acc2');
+ line([[391,323],[309,345],[275,391],[109,409],[4,445]],'#b5adbf',49);
+ for(let row=0;row<14;row++)for(let col=0;col<21;col++){
+ const x=col*23+(row%2)*11,y=218+row*20;
+ if(y>320||x<85)oval(x,y,7,2,'#928ca631');
+ }
+ house(16,157,54,86,'#ad7d83');house(78,145,55,74,'#b69a8b');house(257,150,55,77,'#a19aa6');house(324,157,58,90,'#b58b87');
+ house(269,219,84,90,'#ac958c',true);wash(309,298,62,'#ffd48165');
+ box(110,218,136,107,'#cfab96',5);box(110,219,136,8,'#f6eaf1',3);
+ for(let row=0;row<2;row++)for(let i=0;i<6;i++){box(119+i*20,234+row*26,11,16,'#876c76',3);box(121+i*20,236+row*26,7,12,'#fdd699',2)}
+ box(156,145,48,181,'#d2b4a2',4);box(151,153,58,8,'#f7edf2',3);
+ shape([[151,150],[180,109],[209,150]],'#575570');shape([[150,149],[180,106],[210,149],[202,146],[180,117],[158,149]],'#f7eef4');
+ oval(180,180,14,14,'#8d666b');oval(180,180,11,11,'#fae5c8');line([[180,173],[180,180],[185,183]],'#5a4655',2);
+ box(170,290,20,35,'#805b6b',7);label('Town Hall',179,342,14,'#51445f');
+ for(const [x,y] of [[45,360],[69,317],[365,345],[338,414],[30,439],[105,445]]){
+ oval(x,y+8,18,5,'#a69bb2');box(x-2,y-8,4,18,'#765c66');
+ for(let i=0;i<3;i++)shape([[x,y-46+i*11],[x-11-i*3,y-24+i*12],[x+11+i*3,y-24+i*12]],i%2?'#688e88':'#527973');
+ line([[x-10,y-24],[x,y-42],[x+10,y-24]],'#f6eef4',3);
+ }
+ }
+ if(endingAt!==null){
+  const elapsed=t-endingAt;
+  const [doorX,doorY]=cityMap.naturalWidth?cityPoint(341,482):routeTo(spektr)[0];
+  const [treeX,treeY]=routeTo(treeDestination).at(-1);
+  const progress=calm?1:Math.max(0,Math.min(1,elapsed/1050));
+  const jump=calm||elapsed<1050||elapsed>2300?0:Math.abs(Math.sin((elapsed-1050)/170))*15;
+  y-=cityMap.naturalWidth?jump/mapScaleY():jump;
+  if(friendSprite){
+   const height=72, width=height*friendSprite.width/friendSprite.height*400/490*9/16;
+   const [friendX,friendY]=projectMap(doorX+(treeX-16-doorX)*progress,doorY+(treeY-doorY)*progress);
+   const step=calm||progress===1?0:Math.abs(Math.sin(elapsed/83))*4;
+   oval(friendX,friendY+1,12,3,'#50496665');
+   c.drawImage(friendSprite,friendX-width/2,friendY-height-jump-step,width,height);
+  }
+ }
+ [x,y]=projectMap(x,y);
+ if(sprites){
+  const walking=departure!==null&&!calm;
+  const frame=sprites[walking?1:0], height=66;
+  const width=height*frame.width/frame.height*(landscape.matches?400/490*9/16:1);
+  oval(x,y+1,15,4,'#50496665');
+  c.save();
+  c.translate(x,y-(walking?Math.abs(Math.sin(t/57))*3:0));
+  if(walking)c.scale(-facing,1);
+  c.drawImage(frame,-width/2,-height,width,height);
+  c.restore();
+ }else girl(x,y,t,departure!==null&&!calm);
+ for(let i=0;i<65;i++){const motion=calm?0:t;oval((i*71+motion*.011)%400,(i*47+motion*(.015+i%3*.009))%490,1+i%3*.45,1+i%3*.45,'#fff5efa9')}
+}
+function cup(x,y,color,foam=false){
+ oval(x,y+9,21,5,'#573a39');oval(x+14,y-3,8,6,color);oval(x+15,y-3,4,3,'#704542');
+ box(x-14,y-9,28,20,color,[2,2,8,8]);oval(x,y-8,14,5,foam?'#ad6e44':'#e9e1d9');
+ if(foam)label('♥',x,y-4,13,'#fff0d7');
+}
+function cafe(){
+ if(onTerrace&&terraceArt.naturalWidth){c.drawImage(terraceArt,0,0,400,490);return;}
+ if(active===mad&&madArt.naturalWidth){c.drawImage(madArt,0,0,400,490);return;}
+ if(active===marimo){
+  if(marimoArt.naturalWidth)c.drawImage(marimoArt,0,0,400,490);
+  else box(0,0,400,490,'#35293b');
+  return;
+ }
+ if(active===courtyard){
+  if(courtyardArt.naturalWidth)c.drawImage(courtyardArt,0,0,400,490);
+  for(const item of courtyard.items){
+   if(!item.picture.naturalWidth)continue;
+   const [x,y]=item.wide;
+   c.save();
+   c.translate(x,y);
+   c.scale(1,490*16/9/400);
+   c.rotate(item.tilt);
+   const height=item.size*item.picture.naturalHeight/item.picture.naturalWidth;
+   c.imageSmoothingEnabled=false;
+   c.drawImage(item.picture,-item.size/2,-height/2,item.size,height);
+   c.restore();
+  }
+  return;
+ }
+ if(active===bakery&&bakeryArt.naturalWidth){c.drawImage(bakeryArt,0,0,400,490);return;}
+ if(isWideCafe()){c.drawImage(wideCafe,0,0,400,490);return;}
+ if(cafeArt.naturalWidth){c.drawImage(cafeArt,0,0,400,490);return;}
+ box(0,0,400,490,'#6e4640');
+ for(let row=0;row<19;row++)for(let col=-1;col<9;col++){
+ const x=col*52+(row%2)*26,y=row*22;
+ box(x,y,49,19,['#935c4c','#895247','#a26754','#9a5a48'][(row*7+col+4)%4],2);
+ line([[x+5,y+5],[x+33,y+5]],'#ffc3a018',1);
+ }
+ box(0,0,400,33,'#4a3b43');box(0,441,400,49,'#79504a');
+ for(const x of [61,194,333]){
+ line([[x,0],[x,52]],'#352b31',3);
+ wash(x,105,116,'#ffc48158');
+ shape([[x-8,49],[x+8,49],[x+24,72],[x-24,72]],'#56505a');oval(x,72,24,6,'#ffe4ae');
+ }
+ for(const [x,y,w] of [[27,150,340],[24,209,350]]){
+ box(x,y,w,8,'#502f32',2);box(x,y,w,4,'#bf8256',2);
+ }
+ for(let i=0;i<8;i++){
+ const x=41+i*39;box(x,121-i%2*5,30,28+i%2*5,i%3?'#dcc3a5':'#c99a7a',3);
+ box(x+3,136,24,5,i%2?'#64837a':'#ad6c60',1);
+ }
+ for(const [x,color] of [[44,'#c1856c'],[89,'#4e89be'],[131,'#dbb6a3'],[177,'#d7a279'],[220,'#b58c90'],[268,'#c58270'],[311,'#a3a49a'],[348,'#dbb6a3']])cup(x,197,color);
+ box(0,379,400,62,'#e2bd9e');
+ for(let x=0;x<400;x+=24)for(let y=391;y<443;y+=19)box(x+1,y,22,17,(x+y)%5?'#dbb89d':'#cb9d86',1);
+ box(0,372,400,14,'#8b4b37',2);box(0,372,400,5,'#be8054',2);
+ box(169,266,137,86,'#36537a',10);box(165,263,146,57,'#332e35',9);box(173,273,129,22,'#49404a',5);
+ label('SPEKTR',236,289,12,'#ebceab');
+ for(const x of [192,224,255,285])cup(x,253,'#d98675');
+ box(145,239,25,90,'#332f38',5);shape([[138,221],[176,221],[168,244],[148,244]],'#826e60');oval(157,220,19,5,'#c2a894');
+ box(150,249,14,19,'#e7af69',2);oval(157,255,4,4,'#ffe2a1');oval(157,256,2.8,3.5,'#aa654e');shape([[151,265],[154,258],[160,258],[163,265]],'#804a49');
+ box(27,300,112,53,'#ecdaba42',6);line([[27,347],[27,299],[138,299],[138,347]],'#d2a995',2);
+ oval(86,337,28,6,'#e5c4a5');shape([[62,327],[90,313],[109,328],[108,337],[65,337]],'#973e4d');
+ shape([[62,327],[90,311],[109,328],[86,331]],'#da9a60');line([[77,319],[94,328],[85,315],[103,327]],'#f4c287',2);oval(86,320,3.5,3.5,'#a83e50');
+ cup(325,364,'#e6b4a0',true);
+ box(361,332,15,39,'#91a8a2',4);
+ for(let i=0;i<5;i++){const x=348+i*10,y=309+(i%2)*8;line([[368,341],[x,y]],'#809366',2);oval(x,y,6,5,'#edbe73');oval(x,y,2,2,'#8e5d52')}
+ }
+let portraitHappy;
+function updatePortrait(t){
+ const happy=t<happyUntil || completed(active);
+ if(portraitHappy===happy)return;
+ portraitHappy=happy;
+ const face=portrait.getContext('2d');
+ if(concept){drawFace(portrait,happy);return;}
+ c.save();
+ c.setTransform(2,0,0,2,0,0);
+ // Reuse the walking sprite for the temporary portrait.
+ c.clearRect(0,0,80,80);
+ c.translate(40,112);
+ c.scale(1.65,1.65);
+ girl(0,0,0,false,happy);
+ c.restore();
+ face.clearRect(0,0,160,160);
+ face.drawImage(canvas,0,0,160,160,0,0,160,160);
+}
+function drawFace(destination,happy){
+ if(!concept)return;
+ const face=destination.getContext('2d');
+ const [x,y,w,h]=happy?[995,903,230,207]:[886,218,255,238];
+ face.clearRect(0,0,160,160);
+ face.drawImage(concept,x*concept.width/2048,y*concept.height/1152,w*concept.width/2048,h*concept.height/1152,0,0,160,160);
+}
+function draw(t){
+ c.setTransform(2,0,0,2,0,0);
+ if(inside){if(!onTerrace)updatePortrait(t);cafe()}else map(t);
+ requestAnimationFrame(draw);
+}
+const main=document.querySelector('main');
+const splash=document.querySelector('#splash');
+const play=document.querySelector('#play');
+const guide=document.querySelector('#guide');
+const guideCopy=document.querySelector('#guide-copy');
+const guideFace=document.querySelector('#guide-face');
+const guideHeart=document.querySelector('#guide-heart');
+const zhenyaHappy=new Image();
+zhenyaHappy.src='zhenya-happy.webp';
+const guideNext=document.querySelector('#guide-next');
+const feedback=document.querySelector('#feedback');
+const finalMessage=document.querySelector('#final-message');
+
+let playing=false, guideAction;
+function updateOrientation(){
+ const rotated=landscape.matches;
+ document.querySelector('#rotate').inert=rotated;
+ main.inert=!rotated;
+ if(rotated&&splash.hidden&&!playing){
+  splash.hidden=false;
+  const cover=new Image();
+  play.hidden=true;
+  cover.onload=()=>{splash.style.setProperty('--splash-art',"url('lviv-splash.webp')");play.hidden=false;};
+  cover.onerror=()=>{splash.style.setProperty('--splash-art',"url('rynok-wide.webp')");play.hidden=false;};
+  cover.src='lviv-splash.webp';
+ }
+}
+landscape.addEventListener('change',updateOrientation);
+updateOrientation();
+function guideLine(copy,label,action,{accessibleLabel=label,heart=false}={}){
+ guideCopy.textContent=copy;
+ guideFace.src=heart?'zhenya-happy.webp':'zhenya-talking.webp';
+ guideHeart.hidden=!heart;
+ guideNext.textContent=label;
+ guideNext.setAttribute('aria-label',accessibleLabel);
+ guideAction=action;
+ if(!guide.open)guide.showModal();
+ guideNext.focus();
+}
+guide.addEventListener('cancel',event=>event.preventDefault());
+guideNext.addEventListener('click',()=>guideAction());
+guideNext.addEventListener('touchend',event=>{
+ event.preventDefault();
+ guideAction();
+},{passive:false});
+const backgroundMusic=new Audio();
+backgroundMusic.preload='none';
+backgroundMusic.loop=true;
+backgroundMusic.src='shchedryk.mp3';
+const musicToggle=document.querySelector('#music-toggle');
+function showMusicState(){
+ musicToggle.setAttribute('aria-pressed',String(!backgroundMusic.paused&&!backgroundMusic.error));
+}
+for(const event of ['playing','pause','error'])backgroundMusic.addEventListener(event,showMusicState);
+function startMusic(){backgroundMusic.play().catch(showMusicState);}
+musicToggle.addEventListener('click',()=>{
+ if(backgroundMusic.paused){
+  if(backgroundMusic.error)backgroundMusic.load();
+  startMusic();
+  return;
+ }
+ backgroundMusic.pause();
+});
+play.addEventListener('click',()=>{
+ startMusic();
+ guideLine("Hey! If you can’t come to Lviv for Christmas, Lviv will come to you.",'→',()=>{
+  guideLine("I hope you’re ready to go café-hopping again.",'Start playing',()=>{
+   guide.close();
+   playing=true;splash.hidden=true;main.hidden=false;
+   document.querySelector('#tree-art').decode().catch(()=>{});
+   finalMessage.querySelector('img').decode().catch(()=>{});
+   showMap();
+  });
+ },{accessibleLabel:'Next line'});
+});
+function beginSearch(){
+ active.introduced=true;guide.close();
+ main.classList.add('searching');
+ list.replaceChildren(...active.items.map(item=>item.entry));
+ list.hidden=false;hint.hidden=true;back.hidden=false;
+ back.textContent=active===mad&&completed(mad)?'Visit the terrace':'Back to the square';
+ for(const item of active.items)item.button.hidden=item.found;
+}
+async function openCafe(){
+ inside=true;stage.removeAttribute('data-pan');portrait.hidden=false;
+ for(const location of locations){location.marker.hidden=true;location.marker.disabled=false;}
+ title.textContent=active.name;hint.textContent='';
+ if(active===marimo){
+  hint.textContent='Loading Marimo…';
+  try{await marimoArt.decode();}
+  catch{
+   hint.textContent='Marimo could not load.';
+   back.textContent='Back to the square';back.hidden=false;
+   return;
+  }
+  hint.textContent='';
+ }
+ if(active.introduced){beginSearch();return;}
+ const copy=active===mad
+  ?"Let’s find two cocktails, the vape, and a Christmas goat mask."
+  :active===marimo
+  ?"Remember looking for pizza? Find three slices with different toppings around the room."
+  :active===courtyard
+  ?"Look closely at the walls. Four little mosaics are hiding in the courtyard, each wearing a different mask."
+  :active===bakery
+  ?"Remember those window seats? There are four things to find here, including a ring that was almost lost."
+  :"Of course we had to stop by Spektr. We can’t leave without having coffee here!";
+ guideLine(copy,'Start searching',beginSearch);
+}
+function showMap(){
+ onTerrace=false;inside=false;portrait.hidden=true;title.textContent='Winter in Lviv';back.hidden=true;list.hidden=true;hint.hidden=false;
+ main.classList.remove('searching');
+ stage.dataset.pan='';
+ focusCamera(standingPoint());
+ hint.textContent='Drag the map to explore. Tap a magnifying glass to visit.';
+ for(const location of locations){
+  location.marker.hidden=false;
+  for(const item of location.items)item.button.hidden=true;
+ }
+ updateMarker();
+ if(!main.hidden)stage.focus({preventScroll:true});
+}
+function showTerrace(){
+ onTerrace=true;portrait.hidden=true;title.textContent='The terrace';
+ for(const item of mad.items)item.button.hidden=true;
+ list.hidden=true;hint.hidden=false;hint.textContent='Snow over the rooftops of Lviv.';
+ main.classList.remove('searching');
+ back.hidden=true;
+ guideLine('I hope we get to look at this view together again someday.','I’d love that',()=>{
+  guide.close();
+  back.hidden=false;back.textContent='Return to the city';back.focus();
+ });
+}
+const treeMarker=document.querySelector('#tree-marker');
+const treeScene=document.querySelector('#tree-scene');
+const treeTray=document.querySelector('#tree-tray');
+const gift=document.querySelector('#gift');
+const ornaments=[];
+const branches=[];
+let selectedOrnament=null;
+let drag=null;
+function returnToCity(){
+ showMap();
+ if(!locations.every(completed))return;
+ for(const location of locations)location.marker.hidden=true;
+ hint.textContent='';
+ guideLine('Well, time to decorate the Christmas tree and get a little present!','Let’s decorate',()=>{
+  guide.close();
+  hint.textContent='Drag the map to find the Christmas tree.';
+  updateMarker();treeMarker.hidden=false;stage.focus({preventScroll:true});
+ });
+}
+treeMarker.style.left='65%';
+treeMarker.style.top='62%';
+bindMapMarker(treeMarker,()=>{
+ treeMarker.hidden=true;
+ hint.textContent='Walking to the Christmas tree…';
+ startJourney(treeDestination,()=>{
+  treeScene.hidden=false;treeTray.hidden=false;stage.removeAttribute('data-pan');
+  main.classList.add('searching');
+  title.textContent='Decorate the tree';hint.hidden=true;
+  ornaments[0].focus();
+ });
+});
+let mapDrag;
+let ignoreMapClickUntil=0;
+function bindMapMarker(marker,activate){
+ marker.addEventListener('click',activate);
+ marker.addEventListener('touchend',event=>{
+  if(marker.disabled||performance.now()<ignoreMapClickUntil)return;
+  event.preventDefault();
+  activate();
+ },{passive:false});
+}
+function canPan(){return cityMap.naturalWidth&&stage.hasAttribute('data-pan')&&!inside&&!departure&&!guide.open&&landscape.matches;}
+function panBy(x,y){
+ moveCamera(camera.x+x,camera.y+y);
+ updateMarker();
+}
+stage.addEventListener('pointerdown',event=>{
+ if(!canPan()||mapDrag||event.button!==0)return;
+ ignoreMapClickUntil=0;
+ mapDrag={id:event.pointerId,x:event.clientX,y:event.clientY,cameraX:camera.x,cameraY:camera.y,moved:false};
+});
+stage.addEventListener('pointermove',event=>{
+ if(!mapDrag||mapDrag.id!==event.pointerId)return;
+ const dx=event.clientX-mapDrag.x,dy=event.clientY-mapDrag.y;
+ if(!mapDrag.moved&&Math.hypot(dx,dy)<7)return;
+ if(!mapDrag.moved){
+  mapDrag.moved=true;
+  stage.setPointerCapture(event.pointerId);
+  stage.dataset.dragging='';
+ }
+ moveCamera(mapDrag.cameraX-dx*400/stage.clientWidth,mapDrag.cameraY-dy*490/stage.clientHeight);
+ updateMarker();
+});
+function endMapDrag(event){
+ if(mapDrag?.id!==event.pointerId)return;
+ if(mapDrag.moved)ignoreMapClickUntil=performance.now()+220;
+ mapDrag=null;
+ stage.removeAttribute('data-dragging');
+}
+window.addEventListener('pointerup',endMapDrag);
+window.addEventListener('pointercancel',endMapDrag);
+stage.addEventListener('click',event=>{
+ if(performance.now()<ignoreMapClickUntil){event.preventDefault();event.stopImmediatePropagation();}
+},true);
+stage.addEventListener('wheel',event=>{
+ if(!canPan())return;
+ event.preventDefault();
+ panBy(event.deltaX,event.deltaY);
+},{passive:false});
+stage.addEventListener('keydown',event=>{
+ const offsets={ArrowLeft:[-46,0],ArrowRight:[46,0],ArrowUp:[0,-74],ArrowDown:[0,74]};
+ if(!canPan()||!offsets[event.key])return;
+ event.preventDefault();
+ panBy(...offsets[event.key]);
+});
+function selectOrnament(button){
+ selectedOrnament=button;
+ for(const ornament of ornaments)ornament.setAttribute('aria-pressed',String(ornament===button));
+}
+function hangHeart(ornament,branch){
+ if(!ornament||ornament.disabled||!branch||branch.disabled)return;
+ branch.classList.add('hung');
+ branch.replaceChildren(ornament.firstElementChild.cloneNode());branch.disabled=true;
+ ornament.disabled=true;
+ selectOrnament(null);
+ const remaining=ornaments.filter(button=>!button.disabled);
+ feedback.textContent=(5-remaining.length)+' of 5 hearts hung.';
+ if(remaining.length){remaining[0].focus({preventScroll:true});return;}
+ setTimeout(()=>{
+  guideLine('Look at our tree! I have a little present for you. Let’s open it.','Open the present',()=>{
+   guide.close();
+   treeScene.hidden=true;treeTray.hidden=true;
+   main.classList.remove('searching');
+   title.textContent='Winter in Lviv';
+   focusCamera(routeTo(treeDestination).at(-1));
+   endingAt=performance.now();
+   setTimeout(()=>{
+    gift.hidden=false;
+    setTimeout(()=>{
+     gift.classList.add('open');
+     setTimeout(()=>{
+      gift.hidden=true;finalMessage.hidden=false;finalMessage.focus();
+     },calm?0:620);
+    },calm?0:850);
+   },calm?0:2200);
+  });
+ },calm?350:530);
+}
+for(const [x,y,color] of [[47,21,'#d7685e'],[55,29,'#ffcb66'],[47,35,'#d97586'],[35,52,'#db9f54'],[53,53,'#b877a5'],[64,55,'#d47563'],[34,71,'#be636d'],[49,72,'#dfa45e'],[56,77,'#bc6785'],[66,72,'#e4a454']]){
+ const ornament=document.createElement('span');ornament.className='tree-ornament';
+ ornament.setAttribute('aria-hidden','true');ornament.style.left=x+'%';ornament.style.top=y+'%';
+ ornament.style.setProperty('--bauble',color);treeScene.append(ornament);
+}
+for(const [i,[x,y]] of [[49,14],[45,26],[54,23],[44,34],[57,34],[37,43],[49,43],[63,45],[31,58],[47,57],[55,63],[68,60],[36,66],[29,76],[44,78],[60,71],[72,79]].entries()){
+ const light=document.createElement('span');light.className='tree-light';
+ light.setAttribute('aria-hidden','true');light.style.left=x+'%';light.style.top=y+'%';
+ light.style.setProperty('--delay',-(i%5)*.42+'s');treeScene.append(light);
+}
+for(const [index,[x,y]] of [[50,23],[42,38],[59,40],[39,58],[61,60]].entries()){
+ const branch=document.createElement('button');
+ branch.type='button';branch.className='tree-branch';branch.textContent='·';
+ branch.setAttribute('aria-label','Hang a heart on branch '+(index+1));
+ branch.style.left=x+'%';branch.style.top=y+'%';
+ treeScene.append(branch);branches.push(branch);
+ branch.addEventListener('click',()=>hangHeart(selectedOrnament,branch));
+}
+for(const [index,color] of ['Red','Orange','Green','Blue','Purple'].entries()){
+ const button=document.createElement('button');button.type='button';button.className='tree-heart';
+ const image=document.createElement('img');image.src='ornament-'+index+'.webp';image.alt='';
+ button.append(image);button.setAttribute('aria-label',color+' heart');button.setAttribute('aria-pressed','false');
+ button.style.setProperty('--heart',heartPalette[index]);
+ treeTray.append(button);ornaments.push(button);
+ button.addEventListener('click',()=>selectOrnament(button));
+ button.addEventListener('pointerdown',event=>{
+  if(drag||event.button!==0)return;
+  const ghost=image.cloneNode();ghost.className='drag-heart';ghost.setAttribute('aria-hidden','true');
+  document.body.append(ghost);
+  drag={id:event.pointerId,ghost,startX:event.clientX,startY:event.clientY};
+  button.setPointerCapture(event.pointerId);
+  moveHeart(event);
+ });
+ button.addEventListener('pointermove',moveHeart);
+ button.addEventListener('pointercancel',event=>finishDrag(event,false,button));
+ button.addEventListener('pointerup',event=>finishDrag(event,true,button));
+}
+function moveHeart(event){
+ if(drag?.id!==event.pointerId)return;
+ drag.ghost.style.left=event.clientX+'px';drag.ghost.style.top=event.clientY+'px';
+}
+function finishDrag(event,drop,button){
+ if(drag?.id!==event.pointerId)return;
+ const moved=Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>8;
+ drag.ghost.remove();drag=null;
+ if(!drop||!moved)return;
+ const rect=treeScene.getBoundingClientRect();
+ const x=(event.clientX-rect.left)/rect.width, y=(event.clientY-rect.top)/rect.height;
+ if(x<.28||x>.72||y<.12||y>.83)return;
+ let nearest=null, distance=Infinity;
+ for(const branch of branches){
+  if(branch.disabled)continue;
+  const r=branch.getBoundingClientRect();
+  const d=Math.hypot(event.clientX-r.x-r.width/2,event.clientY-r.y-r.height/2);
+  if(d<distance){nearest=branch;distance=d;}
+ }
+ hangHeart(button,nearest);
+}
+function updateTargets(){
+ for(const location of locations){
+  for(const item of location.items){
+   const [left,top]=location!==spektr||isWideCafe()?item.wide:cafeArt.naturalWidth?item.portrait:[item.x,item.y];
+   item.button.style.left=left/4+'%';
+   item.button.style.top=top/4.9+'%';
+  }
+ }
+}
+for(const background of [cafeArt,wideCafe])background.addEventListener('load',updateTargets);
+landscape.addEventListener('change',updateTargets);
+function flyToInventory(item){
+ if(calm)return Promise.resolve();
+ const from=item.button.getBoundingClientRect(), to=item.picture.getBoundingClientRect();
+ const image=item.picture.cloneNode();
+ image.className='find-flight';image.alt='';image.setAttribute('aria-hidden','true');
+ Object.assign(image.style,{left:from.x+from.width/2-to.width/2+'px',top:from.y+from.height/2-to.height/2+'px',width:to.width+'px',height:to.height+'px'});
+ document.body.append(image);
+ const dx=to.x+to.width/2-from.x-from.width/2, dy=to.y+to.height/2-from.y-from.height/2;
+ return image.animate([
+  {transform:'scale(.65)'},
+  {transform:'translate('+dx*.4+'px,'+(dy*.35-36)+'px) scale(1.18) rotate(-9deg)',offset:.46},
+  {transform:'translate('+dx+'px,'+dy+'px) scale(1)'}
+ ],{duration:560,easing:'cubic-bezier(.24,.65,.35,1)'}).finished.catch(()=>{}).finally(()=>image.remove());
+}
+let inFlight=0;
+for(const location of locations){
+ for(const item of location.items){
+  const entry=document.createElement('li');item.entry=entry;
+  const picture=document.createElement('img');
+  picture.src='item-'+item.key+'.webp';picture.alt=item.name;
+  const check=document.createElement('span');
+  check.className='check';check.textContent='✓';check.setAttribute('aria-hidden','true');
+  entry.append(picture,check);item.picture=picture;
+  const button=document.createElement('button');item.button=button;button.className='target';button.type='button';button.hidden=true;button.setAttribute('aria-label',item.name);
+  stage.append(button);
+  button.addEventListener('click',async()=>{
+   button.disabled=true;
+   happyUntil=performance.now()+1200;inFlight++;back.disabled=true;
+   await flyToInventory(item);
+   button.hidden=true;item.found=true;
+   entry.classList.add('done');picture.alt=item.name+', found';
+   feedback.textContent=item.name+' found. '+foundCount(location)+' of '+location.items.length+'.';
+   inFlight--;back.disabled=inFlight>0;
+   if(completed(location)){
+    const hearts=updateHearts();
+    guideHeart.style.color=rewardPalette[locations.indexOf(location)];
+    const copy=location===mad
+     ?"Oh my God, thank goodness we found the vape!"
+     :(hearts===1?"You found everything! Here’s your first heart.":"You found everything! Here’s another heart.");
+    guideLine(copy,location===mad?'Visit the terrace':'Return to the city',()=>{
+     guide.close();
+     if(location===mad)showTerrace();
+     else returnToCity();
+    },{heart:true});
+   }
+  });
+ }
+ bindMapMarker(location.marker,()=>{
+  active=location;
+  happyUntil=0;
+  if(previousLocation===location){openCafe();return;}
+  for(const stop of locations)stop.marker.disabled=true;
+  hint.textContent='Walking to '+location.name+'…';
+  startJourney(location,openCafe);
+ });
+}
+function startJourney(target,onArrival){
+ const route=routeBetween(previousLocation,target);
+ departure={route,time:performance.now(),target,onArrival};
+}
+updateTargets();
+updateMarker();
+back.addEventListener('click',()=>{
+ if(active===mad&&completed(mad)&&!onTerrace){showTerrace();return;}
+ returnToCity();
+});
+requestAnimationFrame(draw);
+</script>
+</html>
